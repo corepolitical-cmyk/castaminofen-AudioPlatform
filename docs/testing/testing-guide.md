@@ -1,4 +1,16 @@
-# Testing strategy
+# Testing guide
+
+## Standard workspace commands
+
+```bash
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+The CI workflow runs Prisma validation/generation, migration deployment against PostgreSQL, unit tests, integration tests with Redis/PostgreSQL, and API/web builds.
 
 ## Static project checks
 
