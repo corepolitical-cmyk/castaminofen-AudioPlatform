@@ -62,19 +62,19 @@
 
 ## مسیرهای API جدید/تکمیل‌شده
 
-| Method | Route | توضیح |
-|---|---|---|
-| GET | `/social/posts/feed` | فید دنبال‌شوندگان |
-| GET | `/social/posts/discover` | فید عمومی |
-| GET | `/social/posts/:postId` | جزئیات پست |
-| POST | `/social/playlists/:playlistId/share` | انتشار پلی‌لیست عمومی در فید |
-| POST | `/social/me/listening-history/:historyId/share` | انتشار انتخابی رویداد شنیدن با رضایت |
-| GET | `/social/me/saved-posts` | فهرست پست‌های ذخیره‌شده |
-| POST/DELETE | `/social/posts/:postId/save` | ذخیره/لغو ذخیره |
-| POST/DELETE | `/social/post-comments/:commentId/reaction` | ثبت/حذف واکنش دیدگاه |
-| PATCH/DELETE | `/social/post-comments/:commentId` | ویرایش/حذف دیدگاه توسط مالک |
-| PATCH | `/admin/social/posts/:id` | مخفی‌سازی/بازگردانی نظارتی پست |
-| PATCH | `/admin/social/comments/:id` | مخفی‌سازی/بازگردانی نظارتی دیدگاه |
+| Method       | Route                                           | توضیح                                |
+| ------------ | ----------------------------------------------- | ------------------------------------ |
+| GET          | `/social/posts/feed`                            | فید دنبال‌شوندگان                    |
+| GET          | `/social/posts/discover`                        | فید عمومی                            |
+| GET          | `/social/posts/:postId`                         | جزئیات پست                           |
+| POST         | `/social/playlists/:playlistId/share`           | انتشار پلی‌لیست عمومی در فید         |
+| POST         | `/social/me/listening-history/:historyId/share` | انتشار انتخابی رویداد شنیدن با رضایت |
+| GET          | `/social/me/saved-posts`                        | فهرست پست‌های ذخیره‌شده              |
+| POST/DELETE  | `/social/posts/:postId/save`                    | ذخیره/لغو ذخیره                      |
+| POST/DELETE  | `/social/post-comments/:commentId/reaction`     | ثبت/حذف واکنش دیدگاه                 |
+| PATCH/DELETE | `/social/post-comments/:commentId`              | ویرایش/حذف دیدگاه توسط مالک          |
+| PATCH        | `/admin/social/posts/:id`                       | مخفی‌سازی/بازگردانی نظارتی پست       |
+| PATCH        | `/admin/social/comments/:id`                    | مخفی‌سازی/بازگردانی نظارتی دیدگاه    |
 
 ## Migration و انتشار
 

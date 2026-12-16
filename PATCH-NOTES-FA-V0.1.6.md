@@ -40,6 +40,7 @@
 ### Backend و دیتابیس
 
 مدل‌های افزوده‌شده:
+
 - `SocialPost`
 - `SocialPostLike`
 - `SocialPostRepost`
@@ -47,6 +48,7 @@
 - `SocialPostVisibility` با مقادیر `PUBLIC` و `FOLLOWERS`
 
 Migration افزایشی:
+
 - `apps/api/prisma/migrations/20261214230000_phase10_social_posts/migration.sql`
 
 هیچ جدول یا داده قبلی حذف نشده است. اجرای migration باید با `prisma migrate deploy` یا جریان مهاجرت استاندارد محیط توسعه انجام شود؛ از reset و `db push` به‌عنوان جایگزین migration استفاده نشود.
@@ -79,6 +81,7 @@ Migration افزایشی:
 - بررسی syntax فایل‌های تغییرکرده با TypeScript parser: صفر خطای syntax از نوع TS1xxx.
 
 موارد زیر در این محیط اجرا نشده‌اند:
+
 - `prisma validate` و `prisma generate`
 - migration واقعی روی PostgreSQL
 - typecheck وابسته به پکیج‌ها، ESLint و Vitest

@@ -15,6 +15,7 @@
 برای حفظ رفتار فعلی و بدون خاموش‌کردن strict checking، نوع فیلدهای اختیاری در مرزهای مربوط به داده‌های API به‌صورت صریح با `undefined` سازگار شد.
 
 فایل‌های اصلاح‌شده:
+
 - `apps/web/src/lib/catalog.ts`
 - `apps/web/src/lib/player-store.ts`
 - `apps/web/src/components/listener-actions.tsx`
@@ -29,6 +30,7 @@
 فایل `packages/ui/src/components/*` مستقیماً از نوع‌های React مانند `ButtonHTMLAttributes`، `HTMLAttributes` و `ReactNode` استفاده می‌کند. وابستگی `@types/react` در خود workspace پکیج UI تعریف نشده بود؛ وجود این وابستگی فقط در workspace وب برای resolve شدن importهای نوعی در مسیر سورس مشترک کافی نبود.
 
 اقدام انجام‌شده:
+
 - افزودن `@types/react: 19.2.2` به `devDependencies` در `packages/ui/package.json`
 - همگام‌سازی importer متناظر در `pnpm-lock.yaml`
 
@@ -54,19 +56,19 @@
 
 هر ۱۰ اسکریپت بررسی ایستای موجود پروژه اجرا شدند:
 
-| مجموعه | نتیجه |
-|---|---:|
-| Foundation | 13/13 |
-| Phase 2 | 31/31 |
-| Phase 3 | 13/13 |
-| Phase 4 | 12/12 |
-| Phase 5 | 16/16 |
-| Phase 6 | 17/17 |
-| Phase 7 | 11/11 |
-| Phase 8 | 18/18 |
-| Phase 9 | 12/12 |
-| Phase 10 | 14/14 |
-| **مجموع** | **157/157** |
+| مجموعه     |       نتیجه |
+| ---------- | ----------: |
+| Foundation |       13/13 |
+| Phase 2    |       31/31 |
+| Phase 3    |       13/13 |
+| Phase 4    |       12/12 |
+| Phase 5    |       16/16 |
+| Phase 6    |       17/17 |
+| Phase 7    |       11/11 |
+| Phase 8    |       18/18 |
+| Phase 9    |       12/12 |
+| Phase 10   |       14/14 |
+| **مجموع**  | **157/157** |
 
 ## ۵. محدودیت مهم در تأیید Build نهایی
 

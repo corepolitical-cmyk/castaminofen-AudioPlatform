@@ -1,9 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { restoreSession } from '@/lib/auth-api';
+import { useEffect } from "react";
+import { restoreSession } from "@/lib/auth-api";
 
 export function AuthSessionBootstrap() {
-  useEffect(() => { void restoreSession(); }, []);
+  useEffect(() => {
+    void restoreSession();
+  }, []);
   return null;
 }

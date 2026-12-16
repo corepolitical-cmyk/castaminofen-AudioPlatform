@@ -1,48 +1,60 @@
 :root {
   color-scheme: dark;
-  --font-body: var(--font-vazirmatn, 'Vazirmatn', 'Inter', system-ui, sans-serif);
-  --font-heading: var(--font-vazirmatn, 'Vazirmatn', 'Inter', system-ui, sans-serif);
-  --font-mono: 'SFMono-Regular', ui-monospace, monospace;
+  --font-body: var(
+    --font-vazirmatn,
+    "Vazirmatn",
+    "Inter",
+    system-ui,
+    sans-serif
+  );
+  --font-heading: var(
+    --font-vazirmatn,
+    "Vazirmatn",
+    "Inter",
+    system-ui,
+    sans-serif
+  );
+  --font-mono: "SFMono-Regular", ui-monospace, monospace;
 
-  --color-primary: #776CFE;
+  --color-primary: #776cfe;
   --color-primary-soft: rgba(119, 108, 254, 0.16);
-  --color-primary-hover: #6A60F0;
-  --color-primary-active: #5B53E3;
+  --color-primary-hover: #6a60f0;
+  --color-primary-active: #5b53e3;
   --color-primary-muted: rgba(119, 108, 254, 0.12);
-  --color-accent-green: #00EA99;
+  --color-accent-green: #00ea99;
   --color-accent-green-soft: rgba(0, 234, 153, 0.16);
-  --color-accent-purple: #A03CFF;
-  --color-secondary-olive: #99BE7D;
-  --color-success: #00EA99;
-  --color-warning: #F5B84E;
-  --color-danger: #F56565;
-  --color-info: #7C96FF;
+  --color-accent-purple: #a03cff;
+  --color-secondary-olive: #99be7d;
+  --color-success: #00ea99;
+  --color-warning: #f5b84e;
+  --color-danger: #f56565;
+  --color-info: #7c96ff;
   --color-selection: rgba(119, 108, 254, 0.28);
-  --color-focus-ring: #8C7EFF;
+  --color-focus-ring: #8c7eff;
   --color-overlay: rgba(10, 12, 20, 0.72);
   --color-scrim: rgba(3, 6, 14, 0.76);
 
   --surface-canvas: #060814;
-  --surface-page: #0E1220;
-  --surface-sidebar: #12172A;
-  --surface-player: #171C31;
-  --surface-card: #161B2D;
-  --surface-card-elevated: #1D243B;
-  --surface-dialog: #1B2135;
-  --surface-popover: #1B2135;
-  --surface-dropdown: #1B2135;
+  --surface-page: #0e1220;
+  --surface-sidebar: #12172a;
+  --surface-player: #171c31;
+  --surface-card: #161b2d;
+  --surface-card-elevated: #1d243b;
+  --surface-dialog: #1b2135;
+  --surface-popover: #1b2135;
+  --surface-dropdown: #1b2135;
   --surface-input: #111726;
-  --surface-interactive: #19203A;
-  --surface-hover: #232A46;
-  --surface-pressed: #14192F;
+  --surface-interactive: #19203a;
+  --surface-hover: #232a46;
+  --surface-pressed: #14192f;
   --surface-selected: rgba(119, 108, 254, 0.18);
   --surface-overlay: rgba(255, 255, 255, 0.06);
   --surface-backdrop: rgba(2, 6, 20, 0.72);
 
-  --text-primary: #F7F8FC;
-  --text-secondary: #A6ACC7;
-  --text-muted: #6C7491;
-  --border: rgba(255, 255, 255, 0.10);
+  --text-primary: #f7f8fc;
+  --text-secondary: #a6acc7;
+  --text-muted: #6c7491;
+  --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
 
   --bg-primary: var(--surface-canvas);
@@ -50,7 +62,7 @@
   --bg-tertiary: var(--surface-card);
   --bg-hover: var(--surface-hover);
   --accent: var(--color-primary);
-  --accent-foreground: #F7F8FC;
+  --accent-foreground: #f7f8fc;
   --accent-purple: var(--color-accent-purple);
   --accent-green: var(--color-accent-green);
   --secondary-olive: var(--color-secondary-olive);
@@ -113,7 +125,7 @@
   --shadow-xs: 0 6px 16px rgba(2, 6, 20, 0.18);
   --shadow-sm: 0 10px 24px rgba(2, 6, 20, 0.24);
   --shadow-md: 0 18px 40px rgba(2, 6, 20, 0.32);
-  --shadow-lg: 0 26px 56px rgba(2, 6, 20, 0.40);
+  --shadow-lg: 0 26px 56px rgba(2, 6, 20, 0.4);
   --shadow-xl: 0 34px 72px rgba(2, 6, 20, 0.48);
   --shadow-glass: 0 18px 48px rgba(2, 6, 20, 0.22);
 
@@ -165,47 +177,47 @@
   --space-12: 3rem;
 }
 
-[data-theme='light'] {
+[data-theme="light"] {
   color-scheme: light;
-  --color-primary: #776CFE;
+  --color-primary: #776cfe;
   --color-primary-soft: rgba(119, 108, 254, 0.14);
-  --color-primary-hover: #6A60F0;
-  --color-primary-active: #5B53E3;
+  --color-primary-hover: #6a60f0;
+  --color-primary-active: #5b53e3;
   --color-primary-muted: rgba(119, 108, 254, 0.1);
-  --color-accent-green: #00C77F;
+  --color-accent-green: #00c77f;
   --color-accent-green-soft: rgba(0, 199, 127, 0.15);
-  --color-accent-purple: #A03CFF;
-  --color-secondary-olive: #7F9B62;
-  --color-success: #00C77F;
-  --color-warning: #E3A43A;
-  --color-danger: #D94E4E;
-  --color-info: #5E7DFF;
+  --color-accent-purple: #a03cff;
+  --color-secondary-olive: #7f9b62;
+  --color-success: #00c77f;
+  --color-warning: #e3a43a;
+  --color-danger: #d94e4e;
+  --color-info: #5e7dff;
   --color-selection: rgba(119, 108, 254, 0.24);
-  --color-focus-ring: #776CFE;
+  --color-focus-ring: #776cfe;
   --color-overlay: rgba(255, 255, 255, 0.8);
   --color-scrim: rgba(17, 24, 39, 0.56);
 
-  --surface-canvas: #F6F7FB;
-  --surface-page: #FFFFFF;
-  --surface-sidebar: #F2F3F8;
-  --surface-player: #F8F9FD;
-  --surface-card: #FFFFFF;
-  --surface-card-elevated: #FAFBFF;
-  --surface-dialog: #FFFFFF;
-  --surface-popover: #FFFFFF;
-  --surface-dropdown: #FFFFFF;
-  --surface-input: #F8F9FD;
-  --surface-interactive: #F0F2F8;
-  --surface-hover: #EEF0F7;
-  --surface-pressed: #E8EBF5;
+  --surface-canvas: #f6f7fb;
+  --surface-page: #ffffff;
+  --surface-sidebar: #f2f3f8;
+  --surface-player: #f8f9fd;
+  --surface-card: #ffffff;
+  --surface-card-elevated: #fafbff;
+  --surface-dialog: #ffffff;
+  --surface-popover: #ffffff;
+  --surface-dropdown: #ffffff;
+  --surface-input: #f8f9fd;
+  --surface-interactive: #f0f2f8;
+  --surface-hover: #eef0f7;
+  --surface-pressed: #e8ebf5;
   --surface-selected: rgba(119, 108, 254, 0.14);
   --surface-overlay: rgba(255, 255, 255, 0.72);
   --surface-backdrop: rgba(17, 24, 39, 0.5);
 
-  --text-primary: #171A26;
-  --text-secondary: #4C566C;
-  --text-muted: #8B95AD;
-  --border: rgba(23, 26, 38, 0.10);
+  --text-primary: #171a26;
+  --text-secondary: #4c566c;
+  --text-muted: #8b95ad;
+  --border: rgba(23, 26, 38, 0.1);
   --border-strong: rgba(23, 26, 38, 0.16);
 
   --bg-primary: var(--surface-canvas);
@@ -213,7 +225,7 @@
   --bg-tertiary: var(--surface-card);
   --bg-hover: var(--surface-hover);
   --accent: var(--color-primary);
-  --accent-foreground: #FFFFFF;
+  --accent-foreground: #ffffff;
   --accent-purple: var(--color-accent-purple);
   --accent-green: var(--color-accent-green);
   --secondary-olive: var(--color-secondary-olive);

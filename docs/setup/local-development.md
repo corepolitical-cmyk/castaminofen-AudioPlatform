@@ -55,7 +55,6 @@ pnpm --filter @castaminofen/api test
 
 Email verification, password reset and production invitation email delivery are not wired until a transactional email provider is selected. In development, the invitation API returns a one-time development token; never enable that behavior in production.
 
-
 ## Phase 3 RSS catalog
 
 After the Phase 3 migration is applied, start the worker in a separate terminal:

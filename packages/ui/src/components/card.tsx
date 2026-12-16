@@ -1,16 +1,32 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from "react";
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
-  as?: 'article' | 'section' | 'div';
+  as?: "article" | "section" | "div";
   children: ReactNode;
   interactive?: boolean;
-  variant?: 'default' | 'featured' | 'compact';
+  variant?: "default" | "featured" | "compact";
 }
 
-export function Card({ as: Element = 'div', interactive = false, variant = 'default', className, children, ...props }: CardProps) {
-  const classes = ['ui-card', interactive ? 'ui-card--interactive' : '', variant !== 'default' ? `ui-card--${variant}` : '', className]
+export function Card({
+  as: Element = "div",
+  interactive = false,
+  variant = "default",
+  className,
+  children,
+  ...props
+}: CardProps) {
+  const classes = [
+    "ui-card",
+    interactive ? "ui-card--interactive" : "",
+    variant !== "default" ? `ui-card--${variant}` : "",
+    className,
+  ]
     .filter(Boolean)
-    .join(' ');
+    .join(" ");
 
-  return <Element className={classes} {...props}>{children}</Element>;
+  return (
+    <Element className={classes} {...props}>
+      {children}
+    </Element>
+  );
 }

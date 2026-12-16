@@ -51,13 +51,11 @@ After the Windows validation log reported TypeScript errors, the following stric
 
 The user-provided log confirms Prisma Client generation, Prisma schema validation, and Phase 2/4/5 static verification passed before these follow-up edits. The current workspace reran the five static verification scripts successfully after the edits. A dependency-aware TypeScript build has not been run in this environment; the next required Windows command is `pnpm build`.
 
-
 ## Follow-up web build remediation (2026-12-10)
 
 The next Windows production build reported five web TypeScript issues after Prisma Client generation and API compilation progressed: the podcast detail response type omitted `id`; the PWA manifest used an invalid combined `purpose` literal; playlist reordering indexed arrays without narrowing potentially undefined values; and the Web Locks callback type caused a nested Promise inference. The corresponding source fixes add the response `id`, use the valid `maskable` purpose, guard both playlist entries before swapping, and explicitly type/flatten the lock callback as `Promise<string>`.
 
 All repository static verification scripts were rerun after these edits: Phase 4 (12/12), Phase 5 (16/16), Foundation (13/13), Phase 2 (31/31), and Phase 3 (12/12). A dependency-aware Next.js production build was not run in this packaging environment; the fixes still require confirmation with `pnpm build` on the user's installed Windows workspace.
-
 
 ### Follow-up: Web auth refresh lock typing
 

@@ -2,19 +2,19 @@
 
 ## Repository inventory
 
-| Area | Purpose | Current state | Main concerns |
-|---|---|---|---|
-| `apps/web` | Next.js App Router PWA, bilingual UI | Implemented broadly; build passes | 265 formatting failures, one lint failure, limited browser evidence |
-| `apps/api` | NestJS REST API, auth, social, catalog, admin | Implemented broadly; typecheck/tests pass | Email flows missing, unit-test-heavy authorization evidence |
-| `apps/worker` | RSS ingestion, waveforms, notification outbox | Implemented with tests; runtime not exercised | Separate worker deployment, ffmpeg, external feeds, queue observability |
-| `apps/api/prisma` | Prisma schema and migrations | 16 migrations apply on fresh PostgreSQL | Migration history includes out-of-order naming and an opaque `public_one` migration |
-| `packages/ui` | Shared UI primitives/tokens | Consumed directly by web | Minimal package build/typecheck placeholder |
-| `packages/config` | Shared TypeScript config | Present | `@castaminofen/ui` typecheck is a placeholder |
-| `docs/` | Architecture, API, delivery, setup, operations | Extensive | Historical status conflicts and many report claims lack runtime evidence |
-| `scripts/` | Static verifiers, staging smoke, k6, backups | Broad static coverage | Regex/static checks can pass without behavior |
-| `.github/workflows/ci.yml` | Install/build/test/lint pipeline | Dependency-aware static/units | No database or live service jobs |
-| `docker-compose.yml` | Local PostgreSQL/Redis/MinIO | Healthy in this audit | Development credentials only, no production topology |
-| `brand-assets/` | Logos, icons, source tokens | Present | No automated asset provenance/licensing step |
+| Area                       | Purpose                                        | Current state                                 | Main concerns                                                                       |
+| -------------------------- | ---------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `apps/web`                 | Next.js App Router PWA, bilingual UI           | Implemented broadly; build passes             | 265 formatting failures, one lint failure, limited browser evidence                 |
+| `apps/api`                 | NestJS REST API, auth, social, catalog, admin  | Implemented broadly; typecheck/tests pass     | Email flows missing, unit-test-heavy authorization evidence                         |
+| `apps/worker`              | RSS ingestion, waveforms, notification outbox  | Implemented with tests; runtime not exercised | Separate worker deployment, ffmpeg, external feeds, queue observability             |
+| `apps/api/prisma`          | Prisma schema and migrations                   | 16 migrations apply on fresh PostgreSQL       | Migration history includes out-of-order naming and an opaque `public_one` migration |
+| `packages/ui`              | Shared UI primitives/tokens                    | Consumed directly by web                      | Minimal package build/typecheck placeholder                                         |
+| `packages/config`          | Shared TypeScript config                       | Present                                       | `@castaminofen/ui` typecheck is a placeholder                                       |
+| `docs/`                    | Architecture, API, delivery, setup, operations | Extensive                                     | Historical status conflicts and many report claims lack runtime evidence            |
+| `scripts/`                 | Static verifiers, staging smoke, k6, backups   | Broad static coverage                         | Regex/static checks can pass without behavior                                       |
+| `.github/workflows/ci.yml` | Install/build/test/lint pipeline               | Dependency-aware static/units                 | No database or live service jobs                                                    |
+| `docker-compose.yml`       | Local PostgreSQL/Redis/MinIO                   | Healthy in this audit                         | Development credentials only, no production topology                                |
+| `brand-assets/`            | Logos, icons, source tokens                    | Present                                       | No automated asset provenance/licensing step                                        |
 
 ## Applications and communication
 
@@ -72,15 +72,15 @@ The main boundary is a modular monolith: Nest modules own domains and use Prisma
 
 The repository has extensive documentation, but historical status text is not consistently reconciled.
 
-| Documentation claim | Source | Actual code / audit evidence | Assessment |
-|---|---|---|---|
-| Production build/typecheck/unit tests pending | `PROJECT_STATUS.md:83-101`, `README.md:102` | This audit installed dependencies and observed successful typecheck, tests, and build | Historical statement, now outdated |
-| Docker/PostgreSQL/Redis unavailable | `PROJECT_STATUS.md:84-90` | Docker and local services are available; migrations applied successfully | Historical statement, now outdated |
-| Email/password reset/invitation incomplete | `README.md:66`, `PROJECT_STATUS.md:86-87` | Consistent with source; no provider/endpoints found | Accurate |
-| RSS stores external URLs and does not rehost | `README.md:75`, `PROJECT_STATUS.md:78` | Consistent with `feed-processor.ts:172-195` | Accurate |
-| Listening history is checkpoint-based, not sessions | `PROJECT_STATUS.md:123,249` | Consistent with player/API implementation | Accurate |
-| Phase 16 production-ready | `README.md:169-178`, phase release docs | Production controls exist, but live staging, restore, external scan, k6, and deployed workers are not verified | Documented implementation, runtime acceptance incomplete |
-| Phase 9 Creator profile complete | `PROJECT_STATUS.md:191-205` | Static verifier failed due an overly narrow regex, though profile UI/API code exists | Static check issue, implementation not runtime-verified |
+| Documentation claim                                 | Source                                      | Actual code / audit evidence                                                                                   | Assessment                                               |
+| --------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Production build/typecheck/unit tests pending       | `PROJECT_STATUS.md:83-101`, `README.md:102` | This audit installed dependencies and observed successful typecheck, tests, and build                          | Historical statement, now outdated                       |
+| Docker/PostgreSQL/Redis unavailable                 | `PROJECT_STATUS.md:84-90`                   | Docker and local services are available; migrations applied successfully                                       | Historical statement, now outdated                       |
+| Email/password reset/invitation incomplete          | `README.md:66`, `PROJECT_STATUS.md:86-87`   | Consistent with source; no provider/endpoints found                                                            | Accurate                                                 |
+| RSS stores external URLs and does not rehost        | `README.md:75`, `PROJECT_STATUS.md:78`      | Consistent with `feed-processor.ts:172-195`                                                                    | Accurate                                                 |
+| Listening history is checkpoint-based, not sessions | `PROJECT_STATUS.md:123,249`                 | Consistent with player/API implementation                                                                      | Accurate                                                 |
+| Phase 16 production-ready                           | `README.md:169-178`, phase release docs     | Production controls exist, but live staging, restore, external scan, k6, and deployed workers are not verified | Documented implementation, runtime acceptance incomplete |
+| Phase 9 Creator profile complete                    | `PROJECT_STATUS.md:191-205`                 | Static verifier failed due an overly narrow regex, though profile UI/API code exists                           | Static check issue, implementation not runtime-verified  |
 
 Missing before production:
 

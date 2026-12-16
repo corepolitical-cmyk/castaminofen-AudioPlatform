@@ -115,7 +115,6 @@ Static verification scripts do not replace dependency-aware typechecking, runtim
 
 See `docs/release/phase-2-delivery-report.md`, `docs/architecture/phase-0-final.md`, `docs/architecture/phase-2-data-model.md`, `docs/security/authentication-and-authorization.md`, `docs/api/phase-2-authentication.md`, and `PROJECT_STATUS.md`.
 
-
 ## Phase 4 — Listener Experience
 
 Listener discovery, personal library, subscriptions, favorites, listening progress, recommendations, and playlist APIs/pages are implemented in this workspace. See `docs/architecture/phase-4-listener-experience.md`, `docs/api/phase-4-listener-api.md`, and `docs/release/phase-4-delivery-report.md`. The uploaded user schema is preserved at `docs/data/schema.user-supplied.prisma`; the active Prisma schema extends it with Phase 4 relations and tables.
@@ -154,7 +153,6 @@ pnpm phase8:verify
 
 The release checklist, production configuration guidance and operational limitations are documented in `docs/architecture/phase-8-quality-production.md` and `docs/release/phase-8-delivery-report.md`. These checks do not replace runtime/staging acceptance.
 
-
 ## Phase 9 — Stability and premium role dashboards
 
 Phase 9 adds the premium listener dashboard, creator profile management in Creator Studio, role-aware administrator console and protected administrator identity endpoint. It also adds elevated-account protection and responsive premium styling. Run the static Phase 9 checks with:
@@ -164,7 +162,6 @@ pnpm phase9:verify
 ```
 
 The runtime acceptance checklist is in `docs/release/phase-9-acceptance-report.md`. Static checks are not a substitute for dependency-aware tests, browser acceptance, database validation or production deployment verification.
-
 
 ## Phase 16 — Security, infrastructure reliability and staging release
 

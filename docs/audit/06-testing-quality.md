@@ -2,22 +2,22 @@
 
 ## Executed checks
 
-| Command | Result | Notes |
-|---|---|---|
-| `pnpm install --frozen-lockfile` | PASS | 724 packages, lockfile unchanged |
-| `pnpm format:check` | FAIL | 265 files reported formatting issues |
-| `pnpm lint` | FAIL | `useEffect` unused in `apps/web/src/components/add-to-playlist-button.tsx` |
-| `pnpm typecheck` | PASS | 4 application/package tasks succeeded |
-| `pnpm test` | PASS | API 66, web 11, worker 8 tests |
-| `pnpm build` | PASS | API, worker, web, and shared package tasks succeeded |
-| Prisma generate | PASS | Generated client for Prisma 7.10.1 |
-| Prisma validate | PASS | Schema valid |
-| `docker compose up -d` | PASS | PostgreSQL, Redis, and MinIO became healthy |
-| `pnpm db:deploy` | PASS | 16 migrations applied |
-| `pnpm db:status` | PASS | Database schema up to date |
-| Live liveness/catalog | PASS | 200 responses |
-| Live registration/login | PASS | 201 registration and login response observed |
-| Static phase verifiers | Most PASS | Phase 9 11/12 due weak regex; premium audio 2 false-negative/static misses |
+| Command                          | Result    | Notes                                                                      |
+| -------------------------------- | --------- | -------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile` | PASS      | 724 packages, lockfile unchanged                                           |
+| `pnpm format:check`              | FAIL      | 265 files reported formatting issues                                       |
+| `pnpm lint`                      | FAIL      | `useEffect` unused in `apps/web/src/components/add-to-playlist-button.tsx` |
+| `pnpm typecheck`                 | PASS      | 4 application/package tasks succeeded                                      |
+| `pnpm test`                      | PASS      | API 66, web 11, worker 8 tests                                             |
+| `pnpm build`                     | PASS      | API, worker, web, and shared package tasks succeeded                       |
+| Prisma generate                  | PASS      | Generated client for Prisma 7.10.1                                         |
+| Prisma validate                  | PASS      | Schema valid                                                               |
+| `docker compose up -d`           | PASS      | PostgreSQL, Redis, and MinIO became healthy                                |
+| `pnpm db:deploy`                 | PASS      | 16 migrations applied                                                      |
+| `pnpm db:status`                 | PASS      | Database schema up to date                                                 |
+| Live liveness/catalog            | PASS      | 200 responses                                                              |
+| Live registration/login          | PASS      | 201 registration and login response observed                               |
+| Static phase verifiers           | Most PASS | Phase 9 11/12 due weak regex; premium audio 2 false-negative/static misses |
 
 ## Test inventory
 

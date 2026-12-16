@@ -1,5 +1,12 @@
-import { Catch, HttpException, HttpStatus, Logger, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import {
+  Catch,
+  HttpException,
+  HttpStatus,
+  Logger,
+  type ArgumentsHost,
+  type ExceptionFilter,
+} from "@nestjs/common";
+import type { Request, Response } from "express";
 
 type RequestWithId = Request & { requestId?: string };
 
@@ -11,27 +18,42 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const context = host.switchToHttp();
     const request = context.getRequest<RequestWithId>();
     const response = context.getResponse<Response>();
-    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    const raw = exception instanceof HttpException ? exception.getResponse() : null;
-    const rawMessage = typeof raw === 'object' && raw !== null && 'message' in raw ? raw.message : raw;
+    const status =
+      exception instanceof HttpException
+        ? exception.getStatus()
+        : HttpStatus.INTERNAL_SERVER_ERROR;
+    const raw =
+      exception instanceof HttpException ? exception.getResponse() : null;
+    const rawMessage =
+      typeof raw === "object" && raw !== null && "message" in raw
+        ? raw.message
+        : raw;
     const details = Array.isArray(rawMessage) ? rawMessage : undefined;
-    const message = status >= 500 ? 'An unexpected server error occurred' :
-      typeof rawMessage === 'string' ? rawMessage : details ? 'Request validation failed' : 'Request failed';
-    const code = HttpStatus[status] ?? 'ERROR';
+    const message =
+      status >= 500
+        ? "An unexpected server error occurred"
+        : typeof rawMessage === "string"
+          ? rawMessage
+          : details
+            ? "Request validation failed"
+            : "Request failed";
+    const code = HttpStatus[status] ?? "ERROR";
 
     if (status >= 500) {
-		const error = exception instanceof Error
-		? exception
-		: new Error(String(exception));
+      const error =
+        exception instanceof Error ? exception : new Error(String(exception));
 
-		this.logger.error(
-			`${request.method} ${request.path} ${status} requestId=${request.requestId ?? 'unknown'} exception=${error.name}: ${error.message}`,
-			error.stack,
-		);
-	}
+      this.logger.error(
+        `${request.method} ${request.path} ${status} requestId=${request.requestId ?? "unknown"} exception=${error.name}: ${error.message}`,
+        error.stack,
+      );
+    }
     response.status(status).json({
       error: { code, message, ...(details ? { details } : {}) },
-      meta: { requestId: request.requestId ?? null, timestamp: new Date().toISOString() }
+      meta: {
+        requestId: request.requestId ?? null,
+        timestamp: new Date().toISOString(),
+      },
     });
   }
 }

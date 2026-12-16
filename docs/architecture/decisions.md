@@ -1,13 +1,13 @@
 # Architecture decisions — confirmed after Phase 0 review
 
-| Decision | Confirmed direction | Engineering consequence |
-|---|---|---|
-| Platform | Web + PWA | Next.js responsive web app; installable manifest; conservative offline navigation fallback first. Offline audio/downloads remain later work and must respect browser storage limits and content rights. |
-| Creator organization | Teams enabled from the start | Creator content belongs to an organization/workspace, not a single user. Membership, invitations, scoped roles and per-resource authorization are foundational domain concepts. |
-| Monetization | Later | Do not implement checkout, billing or paid entitlements in Phase 1. Keep future billing isolated behind an entitlement boundary; no revenue or subscription UI may imply live payments. |
-| Languages | English + Persian from launch | Locale routing `/en` and `/fa`; server-rendered `lang` and `dir`; RTL/LTR logical CSS; message catalogs for both languages. |
-| Product hierarchy | Audio platform → Creator platform → Social audio ecosystem | Playback, discovery and listening data precede creator analytics and community breadth. |
-| Architecture | Modular monolith | Next.js web, NestJS API and worker; PostgreSQL as source of truth; Redis for jobs/cache; S3-compatible media storage. |
+| Decision             | Confirmed direction                                        | Engineering consequence                                                                                                                                                                                 |
+| -------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform             | Web + PWA                                                  | Next.js responsive web app; installable manifest; conservative offline navigation fallback first. Offline audio/downloads remain later work and must respect browser storage limits and content rights. |
+| Creator organization | Teams enabled from the start                               | Creator content belongs to an organization/workspace, not a single user. Membership, invitations, scoped roles and per-resource authorization are foundational domain concepts.                         |
+| Monetization         | Later                                                      | Do not implement checkout, billing or paid entitlements in Phase 1. Keep future billing isolated behind an entitlement boundary; no revenue or subscription UI may imply live payments.                 |
+| Languages            | English + Persian from launch                              | Locale routing `/en` and `/fa`; server-rendered `lang` and `dir`; RTL/LTR logical CSS; message catalogs for both languages.                                                                             |
+| Product hierarchy    | Audio platform → Creator platform → Social audio ecosystem | Playback, discovery and listening data precede creator analytics and community breadth.                                                                                                                 |
+| Architecture         | Modular monolith                                           | Next.js web, NestJS API and worker; PostgreSQL as source of truth; Redis for jobs/cache; S3-compatible media storage.                                                                                   |
 
 ## Creator-team domain model
 

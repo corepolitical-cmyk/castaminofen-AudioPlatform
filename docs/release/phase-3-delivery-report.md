@@ -16,14 +16,14 @@
 
 ## Static checks actually run
 
-| Check | Result |
-|---|---:|
-| Foundation checks | 13/13 passed |
-| Phase 2 static checks | 31/31 passed |
-| Phase 3 static checks | 12/12 passed |
-| TypeScript/TSX syntax transpilation | 61 files, 0 syntax diagnostics |
-| RSS registry JSON | 16 entries, 16 unique canonical URLs |
-| Project package JSON parsing | Passed |
+| Check                               |                               Result |
+| ----------------------------------- | -----------------------------------: |
+| Foundation checks                   |                         13/13 passed |
+| Phase 2 static checks               |                         31/31 passed |
+| Phase 3 static checks               |                         12/12 passed |
+| TypeScript/TSX syntax transpilation |       61 files, 0 syntax diagnostics |
+| RSS registry JSON                   | 16 entries, 16 unique canonical URLs |
+| Project package JSON parsing        |                               Passed |
 
 ## Not run / not claimed
 

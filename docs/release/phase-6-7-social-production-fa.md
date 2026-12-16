@@ -28,13 +28,13 @@
 
 ## APIهای افزوده‌شده
 
-| روش | مسیر | دسترسی | شرح |
-|---|---|---|---|
-| GET | `/api/v1/social/episodes/:episodeId/reactions` | عمومی | تعداد واکنش‌ها، بدون داده هویتی |
-| GET | `/api/v1/social/episodes/:episodeId/reaction` | ورود لازم | آمار واکنش‌ها به‌همراه واکنش فعلی کاربر |
-| POST | `/api/v1/social/episodes/:episodeId/reaction` | ورود لازم | ثبت یا جایگزینی واکنش؛ body شامل `reaction` |
-| DELETE | `/api/v1/social/episodes/:episodeId/reaction` | ورود لازم | حذف واکنش کاربر |
-| GET | `/api/v1/health/metrics` | توکن پایش | اطلاعات پایه فرایند؛ فقط با `API_METRICS_TOKEN` |
+| روش    | مسیر                                           | دسترسی    | شرح                                             |
+| ------ | ---------------------------------------------- | --------- | ----------------------------------------------- |
+| GET    | `/api/v1/social/episodes/:episodeId/reactions` | عمومی     | تعداد واکنش‌ها، بدون داده هویتی                 |
+| GET    | `/api/v1/social/episodes/:episodeId/reaction`  | ورود لازم | آمار واکنش‌ها به‌همراه واکنش فعلی کاربر         |
+| POST   | `/api/v1/social/episodes/:episodeId/reaction`  | ورود لازم | ثبت یا جایگزینی واکنش؛ body شامل `reaction`     |
+| DELETE | `/api/v1/social/episodes/:episodeId/reaction`  | ورود لازم | حذف واکنش کاربر                                 |
+| GET    | `/api/v1/health/metrics`                       | توکن پایش | اطلاعات پایه فرایند؛ فقط با `API_METRICS_TOKEN` |
 
 مقادیر معتبر واکنش: `LIKE`, `LOVE`, `INSIGHTFUL`, `LAUGH`.
 
@@ -50,15 +50,15 @@
 
 ## متغیرهای محیطی جدید/مهم
 
-| متغیر | الزام/کاربرد |
-|---|---|
-| `API_METRICS_TOKEN` | اختیاری؛ حداقل ۳۲ بایت تصادفی برای فعال‌کردن endpoint پایش |
-| `TRUST_PROXY` | فقط اگر API پشت reverse proxy مورد اعتماد است، مقدار `true` |
-| `ENABLE_PRODUCTION_API_DOCS` | پیش‌فرض خاموش؛ تنها در صورت ضرورت و با کنترل دسترسی لایه شبکه روشن شود |
-| `WEB_ORIGIN` | در Production فهرست originهای دقیق HTTPS، بدون path |
-| `S3_ENDPOINT` | در Production آدرس HTTPS سرویس Object Storage |
-| `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | کلید اختصاصی و کم‌دسترسی Object Storage |
-| `JWT_ACCESS_SECRET`, `IP_HASH_SECRET` | هر دو قوی، مستقل و از Secret Manager تزریق شوند |
+| متغیر                                         | الزام/کاربرد                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------- |
+| `API_METRICS_TOKEN`                           | اختیاری؛ حداقل ۳۲ بایت تصادفی برای فعال‌کردن endpoint پایش             |
+| `TRUST_PROXY`                                 | فقط اگر API پشت reverse proxy مورد اعتماد است، مقدار `true`            |
+| `ENABLE_PRODUCTION_API_DOCS`                  | پیش‌فرض خاموش؛ تنها در صورت ضرورت و با کنترل دسترسی لایه شبکه روشن شود |
+| `WEB_ORIGIN`                                  | در Production فهرست originهای دقیق HTTPS، بدون path                    |
+| `S3_ENDPOINT`                                 | در Production آدرس HTTPS سرویس Object Storage                          |
+| `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | کلید اختصاصی و کم‌دسترسی Object Storage                                |
+| `JWT_ACCESS_SECRET`, `IP_HASH_SECRET`         | هر دو قوی، مستقل و از Secret Manager تزریق شوند                        |
 
 ## کنترل‌های باقی‌مانده پیش از Production
 

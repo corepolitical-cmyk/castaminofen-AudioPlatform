@@ -30,12 +30,14 @@ Phase 3 adds the first usable content domain on top of Phase 2 identity and crea
 ## API surface
 
 Public:
+
 - `GET /api/v1/catalog/categories`
 - `GET /api/v1/catalog/podcasts?q=&language=&category=&page=&limit=`
 - `GET /api/v1/catalog/podcasts/:slug`
 - `GET /api/v1/catalog/episodes/:id`
 
 Creator (Bearer auth + organization permission):
+
 - `POST /api/v1/organizations/:organizationId/podcasts` — `podcast.create`
 - `PATCH /api/v1/organizations/:organizationId/podcasts/:podcastId` — `podcast.update`
 - `POST /api/v1/organizations/:organizationId/podcasts/:podcastId/episodes` — `podcast.update`

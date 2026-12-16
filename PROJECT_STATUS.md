@@ -104,7 +104,6 @@ No dependency-aware test, migration, runtime or production-build success is clai
 
 See `docs/release/phase-2-delivery-report.md` for Phase 2 checks and `docs/architecture/phase-3-audio-domain.md` for the Phase 3 content domain and RSS import.
 
-
 ## Phase 4 implementation authored
 
 - The user-supplied `/mnt/data/schema.prisma` is the source of truth for the phase 4 project schema. Identity, organization, Podcast, Episode, RSS, category and tag definitions are preserved, then extended with listener relations and models.
@@ -150,10 +149,10 @@ Phase 5 — Creator Studio followed Phase 4. Phase 5 build and compiled-API star
 - TypeScript/TSX transpile syntax check: 77 files, 0 syntax diagnostics.
 - Dependency-aware API/web TypeScript checks, Prisma Client generation/validation, Vitest, ESLint, production builds, database migration/runtime checks and browser E2E were not run: this environment has no pnpm executable, installed dependencies, Docker CLI, or running PostgreSQL/Redis services.
 
-
 ## Phase 6 implementation authored — Community and social
 
 Implemented in this delivery:
+
 - Additive Prisma models and migration for follows, blocks, timestamped comments, comment likes, episode discussions, bounded discussion replies, notifications, moderation reports, and avatar upload sessions.
 - Profile privacy settings (public/private and activity visibility), public profile page, follow/unfollow, follower/following lists, block/unblock, and dashboard privacy controls.
 - Timestamped comments and discussion topics on episode pages, with one-level replies and player seeking through timestamp controls.
@@ -171,7 +170,6 @@ Implemented in this delivery:
 - Reports are persisted in `PENDING`; moderator review console and enforcement workflows remain Phase 7 work. Private-profile follow requests/approval are not included; private accounts cannot be followed in this phase.
 - The social feed currently contains published episodes from followed creator accounts, not a general chronological stream of every comment/reply.
 
-
 ## Phase 7 implementation authored — Platform administration
 
 - Added global-role protected admin API using database-backed `SUPER_ADMIN`, `PLATFORM_ADMIN`, and `MODERATOR` assignments; no client-side role claim is trusted.
@@ -184,7 +182,6 @@ Implemented in this delivery:
 
 - Implementation and static verification script are authored. Dependency-aware Prisma generation/validation, TypeScript typecheck, API/web build, unit/integration tests, migration execution and browser E2E still need to be run in the user's configured environment.
 - The admin UI and API are not considered production-accepted until these checks pass and role assignment is completed securely.
-
 
 ## Phase 9 implementation authored — Stability and premium role dashboards
 
@@ -228,7 +225,6 @@ Implemented in this delivery:
 - All ten repository static verification scripts passed (157/157 checks).
 - A dependency-aware post-fix build/typecheck/lint/test could not be run in this environment because pnpm could not be downloaded through Corepack: registry DNS returned `EAI_AGAIN`. Do not treat the post-fix production build as verified until the commands in `PATCH-NOTES-FA-BUILD-FIX.md` are run in a fully installed environment.
 
-
 ## Audio architecture audit and playback engine — Phase 1/2 implementation authored
 
 - Audited the persistent `GlobalPlayer` mount, singleton `HTMLAudioElement`, Zustand `PlayerStore`, Track shape, Episode/Podcast pages, public catalog API, authenticated listener progress API, and Prisma listening models.
@@ -241,7 +237,6 @@ Implemented in this delivery:
 - `pnpm`, workspace dependencies, and live services are not available in the authoring environment. Dependency-aware typecheck, Vitest, lint, Prisma validation, production build, and browser/runtime playback acceptance remain pending.
 - Detailed findings, changed files, known risks, and acceptance steps: `docs/architecture/audio-architecture-audit-and-engine-phase-1-2-fa.md`.
 
-
 ## Phases 3–5 — Professional listening, listener account and podcast discovery (implementation authored)
 
 - Extended the global player with queue insertion (play next / add to queue), queue item reordering/removal, clear-queue while retaining the current track, and sleep-at-end-of-current-episode.
@@ -252,15 +247,14 @@ Implemented in this delivery:
 - Queue and sleep timer are still in-memory; cross-device synchronization uses server progress on load/session restoration and is not live conflict-free multi-device synchronization.
 - Dependency-aware typecheck, Prisma validation, Vitest and production Build remain pending because dependencies are not installed in this workspace. See `docs/release/phase-3-5-audio-listener-discovery-fa.md`.
 
-
 ## Phase 6–7 Audio Social & Production Hardening (2026-12-15)
+
 - Added per-user/per-episode reactions with a composite database key and public aggregate counts.
 - Added episode and public-playlist share controls; retained existing public playlist discovery and episode discussion systems.
 - Added route-level throttles for sensitive social writes, bounded JSON request bodies, stricter production environment checks, production Swagger opt-in, protected process metrics, and web security headers.
 - Added migration `20261215100000_phase6_7_episode_reactions`.
 - Added Persian delivery documentation and static verification scripts.
 - Static checks and syntax transpilation passed; full dependency-backed tests/build/Prisma validation remain to be run in an environment with installed dependencies and a database.
-
 
 ## Phase 8 — Listener Social Identity (2026-12-15)
 
@@ -271,7 +265,6 @@ Implemented in this delivery:
 - Static verifier: 15/15 checks passed in the authoring environment.
 - Runtime verification remains pending: pnpm/dependencies are unavailable in this environment, so Prisma generation/validation, Vitest, typecheck, lint, and production build were not executed.
 - Apply `20261215110000_phase8_listener_identity` only after a database backup and a successful Staging rehearsal.
-
 
 ## Phases 9–10 — Social Feed & Advanced Interactions (2026-12-15)
 
@@ -291,7 +284,6 @@ Implemented in this delivery:
 - Added bilingual inbox and conversation routes, profile message entry point, privacy setting, and responsive styles. Attachments/media, groups, message requests, real-time sockets, E2EE, and delivery receipts are intentionally out of scope.
 - Added migration `20261215130000_phase11_direct_messaging`, Persian architecture/release docs, service tests, and `pnpm messaging:verify` in CI.
 - Static verification and syntax transpilation results are recorded in the Phase 11 release report. Prisma generate/validate, database migration, Vitest execution, full typecheck, lint, production build, and browser/runtime security tests remain pending in a dependency- and database-enabled environment.
-
 
 ## Phase 16 — Security and operational readiness (implementation authored)
 

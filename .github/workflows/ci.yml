@@ -41,6 +41,7 @@ jobs:
       - run: node scripts/verify-audio-social.mjs
       - run: node scripts/verify-production-hardening.mjs
       - run: pnpm --filter @castaminofen/api exec prisma validate
+      - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

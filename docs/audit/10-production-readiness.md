@@ -6,22 +6,22 @@
 
 ## Readiness areas
 
-| Area | State | Evidence / gap |
-|---|---|---|
-| Deployment | Partial | Build passes; no production Compose/Helm/Kubernetes or deployment pipeline |
-| Configuration | Partial | Environment validation exists; actual secret manager is not in repo |
-| Secrets | Partial | `.env` ignored locally; `.env.example` dev-only values; production guard exists |
-| Database | Partial | 16 migrations apply to fresh DB; restore/rollback evidence missing |
-| Backups | Partial | Scripts exist; no executed restore drill in this audit |
-| Monitoring | Missing | Pino and health endpoints exist; no metrics sink/alerting |
-| Error tracking | Missing | No external tracker integration evident |
-| Health checks | Implemented | Liveness/readiness code; live liveness verified |
-| Worker ops | Partial | Worker code/tests; no deployment Compose or dashboard |
-| Security | Partial | Strong auth primitives; account/email/media gaps |
-| Performance | Not verified | No production benchmarks/load test evidence |
-| Reliability | Partial | Retries/outbox/locks exist; no failure-drill evidence |
-| Incident response | Missing | No incident procedures or escalation matrix |
-| CI/CD | Partial | CI installs/tests/builds; no live services or deploy/rollback |
+| Area              | State        | Evidence / gap                                                                  |
+| ----------------- | ------------ | ------------------------------------------------------------------------------- |
+| Deployment        | Partial      | Build passes; no production Compose/Helm/Kubernetes or deployment pipeline      |
+| Configuration     | Partial      | Environment validation exists; actual secret manager is not in repo             |
+| Secrets           | Partial      | `.env` ignored locally; `.env.example` dev-only values; production guard exists |
+| Database          | Partial      | 16 migrations apply to fresh DB; restore/rollback evidence missing              |
+| Backups           | Partial      | Scripts exist; no executed restore drill in this audit                          |
+| Monitoring        | Missing      | Pino and health endpoints exist; no metrics sink/alerting                       |
+| Error tracking    | Missing      | No external tracker integration evident                                         |
+| Health checks     | Implemented  | Liveness/readiness code; live liveness verified                                 |
+| Worker ops        | Partial      | Worker code/tests; no deployment Compose or dashboard                           |
+| Security          | Partial      | Strong auth primitives; account/email/media gaps                                |
+| Performance       | Not verified | No production benchmarks/load test evidence                                     |
+| Reliability       | Partial      | Retries/outbox/locks exist; no failure-drill evidence                           |
+| Incident response | Missing      | No incident procedures or escalation matrix                                     |
+| CI/CD             | Partial      | CI installs/tests/builds; no live services or deploy/rollback                   |
 
 ## Production checklist
 

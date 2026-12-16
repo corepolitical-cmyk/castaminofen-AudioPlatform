@@ -7,24 +7,28 @@
 ## دامنه تحویل سورس
 
 ### 16.1 — Security Audit
+
 - بازبینی کنترل‌های authentication، session rotation، CSRF، Origin، RBAC، throttling، logging، upload و production configuration.
 - enforce کردن TLS برای PostgreSQL و Redis در Production startup.
 - redaction هدرهای CSRF و metrics در Pino.
 - ثبت محدودیت‌ها و مواردی که نیازمند تست نفوذ/پذیرش عملیاتی‌اند.
 
 ### 16.2 — Infrastructure Audit
+
 - افزودن S3-compatible bucket probe با امضای SigV4 و timeout سه ثانیه.
 - توسعه `/health/ready` برای بررسی PostgreSQL، Redis و object storage.
 - افزودن تست واحد readiness برای وضعیت سالم و خرابی جداگانه هر وابستگی.
 - مستندسازی نقش Workerها، queue monitoring، شبکه خصوصی و SLO اولیه.
 
 ### 16.3 — Load & Reliability Tooling
+
 - افزودن k6 profile برای health endpoints با thresholds قابل تنظیم و مراحل ramp-up/ramp-down.
 - افزودن backup رمزگذاری‌شده Production با age و بررسی checksum.
 - افزودن restore script با تأیید صریح و پشتیبانی از decrypt.
 - افزودن restore drill برای دیتابیس disposable با جداسازی source و target.
 
 ### 16.4 — Staging Release Tooling
+
 - افزودن smoke test برای API liveness/readiness و Web HTTP response.
 - بررسی صریح سلامت database، Redis و object storage.
 - افزودن runbook انتشار، rollback، Go/No-Go و ثبت پذیرش.

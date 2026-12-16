@@ -1,11 +1,18 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 
 export interface AuthUser {
   id: string;
   email: string;
   emailVerifiedAt: string | null;
   createdAt?: string;
-  profile?: { displayName: string; locale: string; handle?: string | null; bio?: string | null; avatarKey?: string | null; coverKey?: string | null } | null;
+  profile?: {
+    displayName: string;
+    locale: string;
+    handle?: string | null;
+    bio?: string | null;
+    avatarKey?: string | null;
+    coverKey?: string | null;
+  } | null;
 }
 
 interface AuthState {
@@ -27,5 +34,5 @@ export const useAuthStore = create<AuthState>((set) => ({
   setInitialized: (initialized) => set({ initialized }),
   setTokens: (accessToken, csrfToken) => set({ accessToken, csrfToken }),
   setUser: (user) => set({ user }),
-  clear: () => set({ accessToken: null, csrfToken: null, user: null })
+  clear: () => set({ accessToken: null, csrfToken: null, user: null }),
 }));

@@ -16,20 +16,20 @@
 
 ## Verification actually completed in this environment
 
-| Check | Result |
-|---|---:|
-| Phase 1/foundation static checks | 13/13 passed |
-| Phase 2 static security/structure checks | 31/31 passed |
-| TypeScript/TSX syntax transpilation | 54 files, 0 syntax diagnostics |
-| JavaScript syntax checks | Passed |
-| Project JSON parsing | 14 files parsed |
-| Dependency-aware TypeScript typecheck | Not run — dependencies unavailable |
-| ESLint / Prettier | Not run — dependencies unavailable |
-| Vitest execution | Not run — dependencies unavailable |
-| Prisma Client generation / schema validation | Not run — Prisma CLI unavailable |
-| PostgreSQL migration / integration tests | Not run — Docker/PostgreSQL unavailable |
-| Next/Nest production builds | Not run — dependencies unavailable |
-| Browser E2E | Not run |
+| Check                                        |                                  Result |
+| -------------------------------------------- | --------------------------------------: |
+| Phase 1/foundation static checks             |                            13/13 passed |
+| Phase 2 static security/structure checks     |                            31/31 passed |
+| TypeScript/TSX syntax transpilation          |          54 files, 0 syntax diagnostics |
+| JavaScript syntax checks                     |                                  Passed |
+| Project JSON parsing                         |                         14 files parsed |
+| Dependency-aware TypeScript typecheck        |      Not run — dependencies unavailable |
+| ESLint / Prettier                            |      Not run — dependencies unavailable |
+| Vitest execution                             |      Not run — dependencies unavailable |
+| Prisma Client generation / schema validation |        Not run — Prisma CLI unavailable |
+| PostgreSQL migration / integration tests     | Not run — Docker/PostgreSQL unavailable |
+| Next/Nest production builds                  |      Not run — dependencies unavailable |
+| Browser E2E                                  |                                 Not run |
 
 ## Acceptance blockers
 

@@ -1,13 +1,21 @@
-import tseslint from 'typescript-eslint';
+import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', 'apps/api/src/generated/**', '**/.next/**', '**/dist/**', '**/generated/**'] },
+  {
+    ignores: [
+      "**/node_modules/**",
+      "apps/api/src/generated/**",
+      "**/.next/**",
+      "**/dist/**",
+      "**/generated/**",
+    ],
+  },
   ...tseslint.configs.recommended,
   {
-    files: ['**/*.ts', '**/*.tsx'],
+    files: ["**/*.ts", "**/*.tsx"],
     rules: {
-      '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/consistent-type-imports': 'error'
-    }
-  }
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+    },
+  },
 );

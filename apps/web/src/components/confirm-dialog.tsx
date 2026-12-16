@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { Dialog } from '@castaminofen/ui';
+import { Dialog } from "@castaminofen/ui";
 
 export function ConfirmDialog({
   open,
@@ -9,7 +9,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   busy,
-  tone = 'danger',
+  tone = "danger",
   onConfirm,
   onClose,
 }: {
@@ -19,7 +19,7 @@ export function ConfirmDialog({
   confirmLabel: string;
   cancelLabel: string;
   busy?: boolean;
-  tone?: 'neutral' | 'danger';
+  tone?: "neutral" | "danger";
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -32,9 +32,21 @@ export function ConfirmDialog({
       tone={tone}
       footer={
         <>
-          <button type="button" className="ui-button ui-button--secondary ui-button--md" onClick={onClose} disabled={busy}>{cancelLabel}</button>
-          <button type="button" className={`ui-button ui-button--md ${tone === 'danger' ? 'ui-button--danger' : 'ui-button--primary'}`} onClick={onConfirm} disabled={busy}>
-            {busy ? '…' : confirmLabel}
+          <button
+            type="button"
+            className="ui-button ui-button--secondary ui-button--md"
+            onClick={onClose}
+            disabled={busy}
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            className={`ui-button ui-button--md ${tone === "danger" ? "ui-button--danger" : "ui-button--primary"}`}
+            onClick={onConfirm}
+            disabled={busy}
+          >
+            {busy ? "…" : confirmLabel}
           </button>
         </>
       }

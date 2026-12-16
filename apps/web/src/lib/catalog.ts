@@ -1,4 +1,8 @@
-const API = (process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000/api/v1').replace(/\/$/, '');
+const API = (
+  process.env.API_BASE_URL ??
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "http://localhost:4000/api/v1"
+).replace(/\/$/, "");
 
 export type CatalogPodcast = {
   id: string;
@@ -19,7 +23,12 @@ export type CatalogEpisode = {
   durationSeconds?: number | null | undefined;
   imageUrl?: string | null | undefined;
   publishedAt?: string | null | undefined;
-  podcast: { title: string; slug: string; coverImageUrl?: string | null | undefined; author?: string | null | undefined };
+  podcast: {
+    title: string;
+    slug: string;
+    coverImageUrl?: string | null | undefined;
+    author?: string | null | undefined;
+  };
 };
 
 export type CatalogCategory = { id: string; name: string; slug: string };
@@ -39,22 +48,32 @@ export async function catalogGet<T>(path: string, fallback: T): Promise<T> {
   } catch (error) {
     // The public home page must remain renderable while the API is starting,
     // temporarily unavailable, or unreachable from the web container.
-    console.warn(`[catalog] GET ${path} unavailable; using the page fallback. API=${API}`, error);
+    console.warn(
+      `[catalog] GET ${path} unavailable; using the page fallback. API=${API}`,
+      error,
+    );
     return fallback;
   }
   if (!response.ok) {
-    console.warn(`[catalog] GET ${path} returned ${response.status}; using the page fallback.`);
+    console.warn(
+      `[catalog] GET ${path} returned ${response.status}; using the page fallback.`,
+    );
     return fallback;
   }
   try {
-    const body = await response.json() as { data?: T } | null;
-    if (!body || !Object.prototype.hasOwnProperty.call(body, 'data')) {
-      console.warn(`[catalog] GET ${path} returned an unexpected response envelope; using the page fallback.`);
+    const body = (await response.json()) as { data?: T } | null;
+    if (!body || !Object.prototype.hasOwnProperty.call(body, "data")) {
+      console.warn(
+        `[catalog] GET ${path} returned an unexpected response envelope; using the page fallback.`,
+      );
       return fallback;
     }
     return body.data ?? fallback;
   } catch (error) {
-    console.warn(`[catalog] GET ${path} returned invalid JSON; using the page fallback.`, error);
+    console.warn(
+      `[catalog] GET ${path} returned invalid JSON; using the page fallback.`,
+      error,
+    );
     return fallback;
   }
 }

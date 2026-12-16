@@ -4,18 +4,18 @@ Base path: `/api/v1`. JSON is used for request and response bodies. Successful r
 
 ## Authentication
 
-| Method | Path | Purpose | Security |
-|---|---|---|---|
-| GET | `/auth/csrf` | Issue double-submit CSRF cookie/token | Credentialed same-origin browser call |
-| POST | `/auth/register` | Create user and profile | Origin allowlist, rate limited |
-| POST | `/auth/login` | Authenticate and create session | Origin allowlist, rate limited |
-| POST | `/auth/refresh` | Rotate refresh token | HttpOnly cookie + CSRF + Origin, rate limited |
-| POST | `/auth/logout` | Revoke refresh-token family | HttpOnly cookie + CSRF + Origin |
-| GET | `/auth/me` | Current user and organization memberships | Access JWT + active DB session |
-| GET | `/auth/sessions` | List active sessions | Access JWT |
-| DELETE | `/auth/sessions/:id` | Revoke one session | Access JWT + ownership check |
-| POST | `/auth/change-password` | Change password and rotate current session | Access JWT + current password |
-| PATCH | `/users/me/profile` | Update profile fields | Access JWT |
+| Method | Path                    | Purpose                                    | Security                                      |
+| ------ | ----------------------- | ------------------------------------------ | --------------------------------------------- |
+| GET    | `/auth/csrf`            | Issue double-submit CSRF cookie/token      | Credentialed same-origin browser call         |
+| POST   | `/auth/register`        | Create user and profile                    | Origin allowlist, rate limited                |
+| POST   | `/auth/login`           | Authenticate and create session            | Origin allowlist, rate limited                |
+| POST   | `/auth/refresh`         | Rotate refresh token                       | HttpOnly cookie + CSRF + Origin, rate limited |
+| POST   | `/auth/logout`          | Revoke refresh-token family                | HttpOnly cookie + CSRF + Origin               |
+| GET    | `/auth/me`              | Current user and organization memberships  | Access JWT + active DB session                |
+| GET    | `/auth/sessions`        | List active sessions                       | Access JWT                                    |
+| DELETE | `/auth/sessions/:id`    | Revoke one session                         | Access JWT + ownership check                  |
+| POST   | `/auth/change-password` | Change password and rotate current session | Access JWT + current password                 |
+| PATCH  | `/users/me/profile`     | Update profile fields                      | Access JWT                                    |
 
 Register body:
 
@@ -38,18 +38,18 @@ Register/login responses include an `accessToken`, `expiresIn`, `sessionExpiresA
 
 ## Creator organizations
 
-| Method | Path | Required permission |
-|---|---|---|
-| POST | `/organizations` | Authenticated user |
-| GET | `/organizations` | Authenticated user; own memberships only |
-| GET | `/organizations/:organizationId` | `organization.read` |
-| PATCH | `/organizations/:organizationId` | `organization.update` |
-| GET | `/organizations/:organizationId/members` | `organization.members.read` |
-| POST | `/organizations/:organizationId/invitations` | `organization.invitations.manage` |
-| POST | `/organizations/invitations/accept` | Authenticated user whose normalized email matches invitation |
-| DELETE | `/organizations/:organizationId/invitations/:invitationId` | `organization.invitations.manage` |
-| PATCH | `/organizations/:organizationId/members/:userId/role` | `organization.members.manage` |
-| DELETE | `/organizations/:organizationId/members/:userId` | `organization.members.manage` |
+| Method | Path                                                       | Required permission                                          |
+| ------ | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| POST   | `/organizations`                                           | Authenticated user                                           |
+| GET    | `/organizations`                                           | Authenticated user; own memberships only                     |
+| GET    | `/organizations/:organizationId`                           | `organization.read`                                          |
+| PATCH  | `/organizations/:organizationId`                           | `organization.update`                                        |
+| GET    | `/organizations/:organizationId/members`                   | `organization.members.read`                                  |
+| POST   | `/organizations/:organizationId/invitations`               | `organization.invitations.manage`                            |
+| POST   | `/organizations/invitations/accept`                        | Authenticated user whose normalized email matches invitation |
+| DELETE | `/organizations/:organizationId/invitations/:invitationId` | `organization.invitations.manage`                            |
+| PATCH  | `/organizations/:organizationId/members/:userId/role`      | `organization.members.manage`                                |
+| DELETE | `/organizations/:organizationId/members/:userId`           | `organization.members.manage`                                |
 
 Invitation role values are `ADMIN`, `EDITOR`, and `ANALYST`. OWNER is never assignable through invitation or ordinary role-change endpoints.
 

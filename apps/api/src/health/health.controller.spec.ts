@@ -1,8 +1,8 @@
-import { ServiceUnavailableException } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HealthController } from './health.controller';
+import { ServiceUnavailableException } from "@nestjs/common";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { HealthController } from "./health.controller";
 
-describe('HealthController readiness', () => {
+describe("HealthController readiness", () => {
   const queryRaw = vi.fn();
   const redisPing = vi.fn();
   const storageCheck = vi.fn();
@@ -20,27 +20,44 @@ describe('HealthController readiness', () => {
     );
   });
 
-  it('reports ready only when database, Redis and object storage are healthy', async () => {
+  it("reports ready only when database, Redis and object storage are healthy", async () => {
     const result = await controller.ready();
-    expect(result.status).toBe('ready');
-    expect(result.checks).toEqual({ database: 'ok', redis: 'ok', objectStorage: 'ok' });
+    expect(result.status).toBe("ready");
+    expect(result.checks).toEqual({
+      database: "ok",
+      redis: "ok",
+      objectStorage: "ok",
+    });
     expect(queryRaw).toHaveBeenCalledOnce();
     expect(redisPing).toHaveBeenCalledOnce();
     expect(storageCheck).toHaveBeenCalledOnce();
   });
 
-  it('fails readiness when object storage is unavailable', async () => {
-    storageCheck.mockRejectedValueOnce(new Error('bucket unavailable'));
-    await expect(controller.ready()).rejects.toBeInstanceOf(ServiceUnavailableException);
+  it("fails readiness when object storage is unavailable", async () => {
+    storageCheck.mockRejectedValueOnce(new Error("bucket unavailable"));
+    await expect(controller.ready()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
-  it('fails readiness when Redis is unavailable', async () => {
-    redisPing.mockRejectedValueOnce(new Error('redis unavailable'));
-    await expect(controller.ready()).rejects.toBeInstanceOf(ServiceUnavailableException);
+  it("fails readiness when Redis is unavailable", async () => {
+    redisPing.mockRejectedValueOnce(new Error("redis unavailable"));
+    await expect(controller.ready()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
-  it('fails readiness when PostgreSQL is unavailable', async () => {
-    queryRaw.mockRejectedValueOnce(new Error('database unavailable'));
-    await expect(controller.ready()).rejects.toBeInstanceOf(ServiceUnavailableException);
+  it("fails readiness when Redis ping reports not ready", async () => {
+    redisPing.mockResolvedValueOnce(false);
+    await expect(controller.ready()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
+  it("fails readiness when PostgreSQL is unavailable", async () => {
+    queryRaw.mockRejectedValueOnce(new Error("database unavailable"));
+    await expect(controller.ready()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 });

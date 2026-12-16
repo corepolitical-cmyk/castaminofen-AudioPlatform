@@ -2,15 +2,15 @@
 
 ## نمای وابستگی‌ها
 
-| جزء | نقش | منبع حقیقت | سیگنال سلامت |
-|---|---|---|---|
-| Next.js Web/PWA | تجربه شنونده، سازنده و مدیریت | API و browser state | HTTP smoke از URL استقرار |
-| NestJS API | هویت، مجوز، کاتالوگ، اجتماعی | PostgreSQL | `/api/v1/health/live` و `/ready` |
-| PostgreSQL 17 | داده پایدار و تراکنش‌ها | Primary database | `SELECT 1`, backups, restore drill |
-| Redis 7 | throttling، cache و queue coordination | ephemeral / rebuildable | `PING`, queue metrics |
-| MinIO/S3 | آبجکت‌های رسانه و پروفایل | Object store | Signed bucket `HEAD` در readiness |
-| RSS Worker | ingest و refresh فیدها | PostgreSQL + Redis queue | process supervisor و failed-job monitoring |
-| Notification Worker | پردازش Outbox | PostgreSQL | process supervisor، lag و retry monitoring |
+| جزء                 | نقش                                    | منبع حقیقت               | سیگنال سلامت                               |
+| ------------------- | -------------------------------------- | ------------------------ | ------------------------------------------ |
+| Next.js Web/PWA     | تجربه شنونده، سازنده و مدیریت          | API و browser state      | HTTP smoke از URL استقرار                  |
+| NestJS API          | هویت، مجوز، کاتالوگ، اجتماعی           | PostgreSQL               | `/api/v1/health/live` و `/ready`           |
+| PostgreSQL 17       | داده پایدار و تراکنش‌ها                | Primary database         | `SELECT 1`, backups, restore drill         |
+| Redis 7             | throttling، cache و queue coordination | ephemeral / rebuildable  | `PING`, queue metrics                      |
+| MinIO/S3            | آبجکت‌های رسانه و پروفایل              | Object store             | Signed bucket `HEAD` در readiness          |
+| RSS Worker          | ingest و refresh فیدها                 | PostgreSQL + Redis queue | process supervisor و failed-job monitoring |
+| Notification Worker | پردازش Outbox                          | PostgreSQL               | process supervisor، lag و retry monitoring |
 
 ## اصلاحات و اصول عملیاتی
 

@@ -4,19 +4,19 @@ All `/social/*` routes below require a valid access token unless stated otherwis
 
 ## Posts
 
-| Method | Route | Purpose |
-|---|---|---|
-| POST | `/social/posts` | Publish a text post; optionally attach one published episode or podcast. |
-| GET | `/social/posts/feed?cursor=` | Personalized, stable cursor-paginated post feed. |
-| GET | `/social/posts/:postId` | Read a visible post and viewer interaction state. |
-| PATCH | `/social/posts/:postId` | Edit the author's own post body. |
-| DELETE | `/social/posts/:postId` | Soft-delete the author's own post. |
-| POST / DELETE | `/social/posts/:postId/like` | Like or unlike. |
-| POST / DELETE | `/social/posts/:postId/repost` | Repost or undo repost. |
-| GET | `/social/posts/:postId/comments` | List top-level comments and one-level replies. |
-| POST | `/social/posts/:postId/comments` | Create a comment or one-level reply (`parentId`). |
-| GET | `/social/users/:userId/posts?cursor=` | Read activity subject to profile privacy and block rules. |
-| POST | `/social/reports` | Report a post with `targetType: POST` or post comment with `POST_COMMENT`. |
+| Method        | Route                                 | Purpose                                                                    |
+| ------------- | ------------------------------------- | -------------------------------------------------------------------------- |
+| POST          | `/social/posts`                       | Publish a text post; optionally attach one published episode or podcast.   |
+| GET           | `/social/posts/feed?cursor=`          | Personalized, stable cursor-paginated post feed.                           |
+| GET           | `/social/posts/:postId`               | Read a visible post and viewer interaction state.                          |
+| PATCH         | `/social/posts/:postId`               | Edit the author's own post body.                                           |
+| DELETE        | `/social/posts/:postId`               | Soft-delete the author's own post.                                         |
+| POST / DELETE | `/social/posts/:postId/like`          | Like or unlike.                                                            |
+| POST / DELETE | `/social/posts/:postId/repost`        | Repost or undo repost.                                                     |
+| GET           | `/social/posts/:postId/comments`      | List top-level comments and one-level replies.                             |
+| POST          | `/social/posts/:postId/comments`      | Create a comment or one-level reply (`parentId`).                          |
+| GET           | `/social/users/:userId/posts?cursor=` | Read activity subject to profile privacy and block rules.                  |
+| POST          | `/social/reports`                     | Report a post with `targetType: POST` or post comment with `POST_COMMENT`. |
 
 ## Public profile activity
 

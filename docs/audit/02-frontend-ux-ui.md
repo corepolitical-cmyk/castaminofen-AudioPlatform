@@ -76,22 +76,22 @@ Not verified:
 
 ## Screen-by-screen assessment
 
-| Screen | What works/static evidence | Key concerns |
-|---|---|---|
-| Homepage | Locale routes, premium hero, catalog fallback | Live catalog returned 500 first attempt during web startup; subsequent direct API calls worked, so root cause requires repeat verification |
-| Search | Route and API-backed utility exist | Empty, loading, and no-result browser behavior not verified |
-| Podcast | Route, detail API, card components | Long metadata and external audio status not verified |
-| Episode | Player, comments, reactions, discussions | Stale audio anchors and seek behavior need browser test |
-| Library | Route and authenticated APIs | Sync, pagination, progress, and offline behavior not verified |
-| Global player | Persistent shell mount, queue, controls | PWA/mobile focus, sleep timer, and seek edge cases not browser-tested |
-| Creator Studio | Organization UI and API | First-party upload/editor workflows missing |
-| Community | Feed, posts, comments, saved route | Infinite loading, duplicate submissions, and moderation UX not browser-tested |
-| Messaging | Inbox/conversation routes | Realtime transport/presence absent or unverified |
-| Groups | Hub/detail routes | Invitation and role workflows need browser testing |
-| Admin | Role-aware console route | Sensitive action confirmation/audit UX needs browser verification |
-| Auth | Locale login/register and form components | Email-verification/recovery UX is missing |
-| Notifications | Menu/preferences routes | Read state synchronization needs live test |
-| PWA | Manifest/service worker/offline page | Offline download only production and external hosts may not support CORS |
+| Screen         | What works/static evidence                    | Key concerns                                                                                                                               |
+| -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Homepage       | Locale routes, premium hero, catalog fallback | Live catalog returned 500 first attempt during web startup; subsequent direct API calls worked, so root cause requires repeat verification |
+| Search         | Route and API-backed utility exist            | Empty, loading, and no-result browser behavior not verified                                                                                |
+| Podcast        | Route, detail API, card components            | Long metadata and external audio status not verified                                                                                       |
+| Episode        | Player, comments, reactions, discussions      | Stale audio anchors and seek behavior need browser test                                                                                    |
+| Library        | Route and authenticated APIs                  | Sync, pagination, progress, and offline behavior not verified                                                                              |
+| Global player  | Persistent shell mount, queue, controls       | PWA/mobile focus, sleep timer, and seek edge cases not browser-tested                                                                      |
+| Creator Studio | Organization UI and API                       | First-party upload/editor workflows missing                                                                                                |
+| Community      | Feed, posts, comments, saved route            | Infinite loading, duplicate submissions, and moderation UX not browser-tested                                                              |
+| Messaging      | Inbox/conversation routes                     | Realtime transport/presence absent or unverified                                                                                           |
+| Groups         | Hub/detail routes                             | Invitation and role workflows need browser testing                                                                                         |
+| Admin          | Role-aware console route                      | Sensitive action confirmation/audit UX needs browser verification                                                                          |
+| Auth           | Locale login/register and form components     | Email-verification/recovery UX is missing                                                                                                  |
+| Notifications  | Menu/preferences routes                       | Read state synchronization needs live test                                                                                                 |
+| PWA            | Manifest/service worker/offline page          | Offline download only production and external hosts may not support CORS                                                                   |
 
 ## UX priorities
 

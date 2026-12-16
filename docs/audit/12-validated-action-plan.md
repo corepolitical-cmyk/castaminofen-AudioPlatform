@@ -4,13 +4,13 @@
 
 Severity describes user or system impact. Confidence is the second-stage evidence status.
 
-| Severity | Meaning |
-|---|---|
-| CRITICAL | Unsafe or fundamentally unusable at a data-loss/security/system-failure level |
-| HIGH | Serious production blocker or likely broad-release defect |
-| MEDIUM | Material quality, reliability, maintainability, or UX limitation |
-| LOW | Limited immediate impact |
-| INFORMATIONAL | Evidence or process observation |
+| Severity      | Meaning                                                                       |
+| ------------- | ----------------------------------------------------------------------------- |
+| CRITICAL      | Unsafe or fundamentally unusable at a data-loss/security/system-failure level |
+| HIGH          | Serious production blocker or likely broad-release defect                     |
+| MEDIUM        | Material quality, reliability, maintainability, or UX limitation              |
+| LOW           | Limited immediate impact                                                      |
+| INFORMATIONAL | Evidence or process observation                                               |
 
 The original `AUD-004` media-pipeline finding is downgraded from CRITICAL to HIGH: external audio may be unreliable and block premium media ownership, but it is not evidence of a data-loss or account-security failure.
 

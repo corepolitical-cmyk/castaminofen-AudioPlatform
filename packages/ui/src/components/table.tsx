@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 export function DataTable({
   caption,
@@ -16,7 +16,13 @@ export function DataTable({
       <table className="ui-table">
         <caption className="visually-hidden">{caption}</caption>
         <thead>
-          <tr>{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
+          <tr>
+            {columns.map((column) => (
+              <th key={column} scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
         </thead>
         <tbody>{children}</tbody>
       </table>
@@ -44,9 +50,23 @@ export function Pagination({
   if (total <= pageSize) return null;
   return (
     <nav className="ui-pagination" aria-label="Pagination">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)}>{labelPrev}</button>
-      <span>{page} / {pages}</span>
-      <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)}>{labelNext}</button>
+      <button
+        type="button"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+      >
+        {labelPrev}
+      </button>
+      <span>
+        {page} / {pages}
+      </span>
+      <button
+        type="button"
+        disabled={page >= pages}
+        onClick={() => onPage(page + 1)}
+      >
+        {labelNext}
+      </button>
     </nav>
   );
 }

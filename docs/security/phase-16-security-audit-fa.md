@@ -6,18 +6,18 @@
 
 ## کنترل‌های مشاهده‌شده در سورس
 
-| حوزه | کنترل موجود | ارزیابی / اقدام |
-|---|---|---|
-| رمز عبور | Argon2id، محدودیت طول و پاسخ عمومی Login | حفظ شود؛ سناریوهای abuse و reset ایمیل هنوز نیازمند تکمیل‌اند. |
-| نشست | Access JWT کوتاه‌عمر، refresh opaque هش‌شده، rotation و replay detection | مدل مناسب؛ تست E2E چند دستگاه و revoke باید در Staging اجرا شود. |
-| CSRF / Origin | Double-submit CSRF و allowlist دقیق Origin در جریان‌های cookie | حفظ شود؛ دامنه‌ها و proxy واقعی در Staging تأیید شوند. |
-| RBAC | مجوزهای نرمال‌شده و عضویت سازمانی | تست ماتریس نقش/منبع در پذیرش لازم است. |
-| Throttling | Redis-backed atomic throttler و محدودیت‌های حساس route | وابستگی Redis اکنون در readiness کنترل می‌شود؛ تست چند replica لازم است. |
-| ورودی HTTP | DTO validation، whitelist، رد فیلد ناشناخته و محدودیت JSON | حفظ شود؛ محدودیت‌های multipart و payload هر endpoint جداگانه بررسی شوند. |
-| لاگ | Pino و حذف Authorization/Cookie/Set-Cookie و فیلدهای محرمانه | هدرهای CSRF و metrics نیز به redaction اضافه شدند. |
-| اسرار Production | بررسی طول و استقلال JWT/IP hash secret | TLS اجباری برای PostgreSQL و Redis و HTTPS برای S3 در startup enforce می‌شود. |
-| ذخیره‌سازی شیء | Presigned POST کوتاه‌عمر، کلید غیرقابل حدس و تطبیق نوع/اندازه در confirm | دسترسی bucket اکنون در readiness probe می‌شود؛ تست policy و lifecycle در محیط واقعی لازم است. |
-| پاسخ Cache | API با `private, no-store` | حفظ شود؛ CDN نباید پاسخ‌های احراز هویت‌شده را cache کند. |
+| حوزه             | کنترل موجود                                                              | ارزیابی / اقدام                                                                               |
+| ---------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| رمز عبور         | Argon2id، محدودیت طول و پاسخ عمومی Login                                 | حفظ شود؛ سناریوهای abuse و reset ایمیل هنوز نیازمند تکمیل‌اند.                                |
+| نشست             | Access JWT کوتاه‌عمر، refresh opaque هش‌شده، rotation و replay detection | مدل مناسب؛ تست E2E چند دستگاه و revoke باید در Staging اجرا شود.                              |
+| CSRF / Origin    | Double-submit CSRF و allowlist دقیق Origin در جریان‌های cookie           | حفظ شود؛ دامنه‌ها و proxy واقعی در Staging تأیید شوند.                                        |
+| RBAC             | مجوزهای نرمال‌شده و عضویت سازمانی                                        | تست ماتریس نقش/منبع در پذیرش لازم است.                                                        |
+| Throttling       | Redis-backed atomic throttler و محدودیت‌های حساس route                   | وابستگی Redis اکنون در readiness کنترل می‌شود؛ تست چند replica لازم است.                      |
+| ورودی HTTP       | DTO validation، whitelist، رد فیلد ناشناخته و محدودیت JSON               | حفظ شود؛ محدودیت‌های multipart و payload هر endpoint جداگانه بررسی شوند.                      |
+| لاگ              | Pino و حذف Authorization/Cookie/Set-Cookie و فیلدهای محرمانه             | هدرهای CSRF و metrics نیز به redaction اضافه شدند.                                            |
+| اسرار Production | بررسی طول و استقلال JWT/IP hash secret                                   | TLS اجباری برای PostgreSQL و Redis و HTTPS برای S3 در startup enforce می‌شود.                 |
+| ذخیره‌سازی شیء   | Presigned POST کوتاه‌عمر، کلید غیرقابل حدس و تطبیق نوع/اندازه در confirm | دسترسی bucket اکنون در readiness probe می‌شود؛ تست policy و lifecycle در محیط واقعی لازم است. |
+| پاسخ Cache       | API با `private, no-store`                                               | حفظ شود؛ CDN نباید پاسخ‌های احراز هویت‌شده را cache کند.                                      |
 
 ## اصلاحات اعمال‌شده در این فاز
 

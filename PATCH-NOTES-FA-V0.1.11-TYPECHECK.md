@@ -5,21 +5,25 @@
 ## اصلاحات انجام‌شده
 
 ### 1) Guards و Lint
+
 - استفاده‌ی runtime از توکن `PrismaService` در دو Guard به‌صورت صریح نگه داشته شد تا تزریق وابستگی NestJS به import نوعی تبدیل نشود.
 - این تغییر برای رفع دو خطای `consistent-type-imports` در `admin-roles.guard.ts` و `permissions.guard.ts` اعمال شد.
 
 ### 2) GroupsService
+
 - مقادیر اختیاری `description`، `rules`، `parentId` و `details` در ورودی Prisma به `null` نرمال می‌شوند؛ بنابراین `undefined` به فیلدهای nullable دیتابیس ارسال نمی‌شود.
 - خطای تراکنش به‌صورت `unknown` بررسی می‌شود و کد `P2002` بدون استفاده از `any` تشخیص داده می‌شود.
 - نقش عضو گروه به union محدود نقش‌های معتبر محدود شد.
 - بعد از بررسی دسترسی، وجود عضویت نیز به‌صورت صریح کنترل می‌شود تا دسترسی احتمالی به `membership` تعریف‌نشده رخ ندهد.
 
 ### 3) MessagingService
+
 - مرتب‌سازی شناسه‌های دو کاربر به مقایسه‌ی مستقیم رشته‌ای تغییر کرد تا خروجی destructuring از `Array.sort()` به `string | undefined` تبدیل نشود.
 - ساخت اعضای مکالمه از شکل unchecked صحیح (`userId`) استفاده می‌کند؛ ترکیب FKهای scalar با nested relation قبلی با XOR ورودی Prisma سازگار نبود.
 - محاسبه‌ی وضعیت خوانده‌شدن پیام، عضو مقابل مکالمه را یک‌بار پیدا می‌کند و مقدار nullable تاریخ را پیش از مقایسه بررسی می‌کند.
 
 ### 4) SocialService
+
 - import تابع `enqueueNotification` که در چند مسیر استفاده می‌شد، اضافه شد.
 - فیلتر `UserFollow` با `Prisma.UserFollowWhereInput` صریح و relation filter صحیح ساخته شد.
 - فیلدهای nullable شامل `parentId`، `endSeconds`، `episodeId`، `podcastId`، `playlistId` و `timestampSeconds` با `null` نرمال می‌شوند.

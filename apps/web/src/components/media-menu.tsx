@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { MoreHorizontal } from 'lucide-react';
-import { createPortal } from 'react-dom';
-import { useEffect, useId, useRef, useState } from 'react';
+import { MoreHorizontal } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useEffect, useId, useRef, useState } from "react";
 
 export function MediaMenu({
   locale,
-  items
+  items,
 }: {
-  locale: 'en' | 'fa';
+  locale: "en" | "fa";
   items: { label: string; onSelect: () => void }[];
 }) {
-  const fa = locale === 'fa';
+  const fa = locale === "fa";
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -23,16 +23,17 @@ export function MediaMenu({
     if (!open) return;
     const onPointer = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (!ref.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
+      if (!ref.current?.contains(target) && !panelRef.current?.contains(target))
+        setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === "Escape") setOpen(false);
     };
-    document.addEventListener('mousedown', onPointer);
-    document.addEventListener('keydown', onKey);
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener('mousedown', onPointer);
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -44,7 +45,7 @@ export function MediaMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={fa ? 'گزینه‌های بیشتر' : 'More actions'}
+        aria-label={fa ? "گزینه‌های بیشتر" : "More actions"}
         ref={triggerRef}
         onClick={(event) => {
           event.preventDefault();
@@ -55,7 +56,15 @@ export function MediaMenu({
               const width = Math.min(220, window.innerWidth - 24);
               const height = Math.min(items.length * 44 + 12, 300);
               const below = rect.bottom + 8 + height <= window.innerHeight - 12;
-              setPanelPosition({ top: below ? rect.bottom + 8 : Math.max(12, rect.top - height - 8), left: Math.max(12, Math.min(window.innerWidth - width - 12, rect.right - width)) });
+              setPanelPosition({
+                top: below
+                  ? rect.bottom + 8
+                  : Math.max(12, rect.top - height - 8),
+                left: Math.max(
+                  12,
+                  Math.min(window.innerWidth - width - 12, rect.right - width),
+                ),
+              });
             }
           }
           setOpen((value) => !value);
@@ -63,25 +72,34 @@ export function MediaMenu({
       >
         <MoreHorizontal size={18} />
       </button>
-      {open && typeof document !== 'undefined' ? createPortal((
-        <div ref={panelRef} className="media-menu__list" role="menu" id={menuId} style={{ top: panelPosition.top, left: panelPosition.left }}>
-          {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                item.onSelect();
-                setOpen(false);
-              }}
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={panelRef}
+              className="media-menu__list"
+              role="menu"
+              id={menuId}
+              style={{ top: panelPosition.top, left: panelPosition.left }}
             >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ), document.body) : null}
+              {items.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    item.onSelect();
+                    setOpen(false);
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
