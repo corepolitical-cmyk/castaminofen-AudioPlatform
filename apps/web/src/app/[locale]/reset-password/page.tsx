@@ -6,5 +6,7 @@ export default async function ResetPasswordPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return <AccountRecoveryForm locale={locale === "fa" ? "fa" : "en"} mode="reset" />;
+  return (
+    <AccountRecoveryForm locale={locale === "fa" ? "fa" : "en"} mode="reset" />
+  );
 }

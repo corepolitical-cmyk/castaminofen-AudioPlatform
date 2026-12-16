@@ -29,12 +29,17 @@ export type AccountEmailTemplate =
 @Injectable()
 export class AccountEmailService {
   async send(template: AccountEmailTemplate): Promise<{ accepted: boolean }> {
-    const provider = (process.env.EMAIL_PROVIDER ?? "development").toLowerCase();
+    const provider = (
+      process.env.EMAIL_PROVIDER ?? "development"
+    ).toLowerCase();
     const content = this.render(template);
     if (provider === "resend") {
       const apiKey = process.env.RESEND_API_KEY;
-      if (!apiKey) throw new Error("RESEND_API_KEY is required for email delivery");
-      const from = process.env.EMAIL_FROM_ADDRESS ?? "Castaminofen <noreply@castaminofen.com>";
+      if (!apiKey)
+        throw new Error("RESEND_API_KEY is required for email delivery");
+      const from =
+        process.env.EMAIL_FROM_ADDRESS ??
+        "Castaminofen <noreply@castaminofen.com>";
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
           const response = await fetch("https://api.resend.com/emails", {
@@ -53,7 +58,9 @@ export class AccountEmailService {
           });
           if (response.ok) return { accepted: true };
           if (attempt === 3 || !this.isTransientStatus(response.status)) {
-            throw new Error(`Email provider rejected the request (${response.status})`);
+            throw new Error(
+              `Email provider rejected the request (${response.status})`,
+            );
           }
         } catch (error) {
           if (attempt === 3) throw error;
@@ -78,30 +85,82 @@ export class AccountEmailService {
     return status === 429 || status >= 500;
   }
 
-  private render(template: AccountEmailTemplate): { subject: string; html: string; text: string } {
+  private render(template: AccountEmailTemplate): {
+    subject: string;
+    html: string;
+    text: string;
+  } {
     const fa = template.locale === "fa";
     if (template.kind === "verification") {
-      const subject = fa ? "تأیید نشانی ایمیل کستامینوفن" : "Verify your Castaminofen email";
+      const subject = fa
+        ? "تأیید نشانی ایمیل کستامینوفن"
+        : "Verify your Castaminofen email";
       const text = fa
         ? `سلام ${template.displayName}، نشانی ایمیل خود را تأیید کنید: ${template.url}\nاین پیوند تا ${template.expiresMinutes} دقیقه معتبر است.`
         : `Hello ${template.displayName}, verify your email: ${template.url}\nThis link expires in ${template.expiresMinutes} minutes.`;
-      return { subject, text, html: this.layout(fa, subject, fa ? "نشانی ایمیل خود را تأیید کنید" : "Verify your email address", text, template.url, `${template.expiresMinutes} ${fa ? "دقیقه" : "minutes"}`, template.displayName) };
+      return {
+        subject,
+        text,
+        html: this.layout(
+          fa,
+          subject,
+          fa ? "نشانی ایمیل خود را تأیید کنید" : "Verify your email address",
+          text,
+          template.url,
+          `${template.expiresMinutes} ${fa ? "دقیقه" : "minutes"}`,
+          template.displayName,
+        ),
+      };
     }
     if (template.kind === "password_reset") {
-      const subject = fa ? "بازنشانی گذرواژه کستامینوفن" : "Reset your Castaminofen password";
+      const subject = fa
+        ? "بازنشانی گذرواژه کستامینوفن"
+        : "Reset your Castaminofen password";
       const text = fa
         ? `برای بازنشانی گذرواژه از این پیوند استفاده کنید: ${template.url}\nاین پیوند تا ${template.expiresMinutes} دقیقه معتبر است.`
         : `Reset your password: ${template.url}\nThis link expires in ${template.expiresMinutes} minutes.`;
-      return { subject, text, html: this.layout(fa, subject, fa ? "بازنشانی گذرواژه" : "Reset your password", text, template.url, `${template.expiresMinutes} ${fa ? "دقیقه" : "minutes"}`) };
+      return {
+        subject,
+        text,
+        html: this.layout(
+          fa,
+          subject,
+          fa ? "بازنشانی گذرواژه" : "Reset your password",
+          text,
+          template.url,
+          `${template.expiresMinutes} ${fa ? "دقیقه" : "minutes"}`,
+        ),
+      };
     }
-    const subject = fa ? "دعوت به تیم سازنده کستامینوفن" : "Castaminofen creator team invitation";
+    const subject = fa
+      ? "دعوت به تیم سازنده کستامینوفن"
+      : "Castaminofen creator team invitation";
     const text = fa
       ? `به ${template.organizationName} به نقش ${template.roleName} دعوت شده‌اید: ${template.url}\nاین دعوت تا ${template.expiresHours} ساعت معتبر است.`
       : `You have been invited to ${template.organizationName} as ${template.roleName}: ${template.url}\nThis invitation expires in ${template.expiresHours} hours.`;
-    return { subject, text, html: this.layout(fa, subject, fa ? "دعوت به تیم سازنده" : "Creator team invitation", text, template.url, `${template.expiresHours} ${fa ? "ساعت" : "hours"}`) };
+    return {
+      subject,
+      text,
+      html: this.layout(
+        fa,
+        subject,
+        fa ? "دعوت به تیم سازنده" : "Creator team invitation",
+        text,
+        template.url,
+        `${template.expiresHours} ${fa ? "ساعت" : "hours"}`,
+      ),
+    };
   }
 
-  private layout(fa: boolean, subject: string, heading: string, text: string, url: string, expiry: string, greeting?: string): string {
+  private layout(
+    fa: boolean,
+    subject: string,
+    heading: string,
+    text: string,
+    url: string,
+    expiry: string,
+    greeting?: string,
+  ): string {
     const direction = fa ? "rtl" : "ltr";
     const align = fa ? "right" : "left";
     const button = fa ? "ادامه" : "Continue";
@@ -109,6 +168,16 @@ export class AccountEmailService {
   }
 
   private escapeHtml(value: string): string {
-    return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]!);
+    return value.replace(
+      /[&<>"']/g,
+      (char) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[char]!,
+    );
   }
 }

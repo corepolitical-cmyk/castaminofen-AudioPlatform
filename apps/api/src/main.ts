@@ -120,7 +120,9 @@ function validateEnvironment(): void {
       throw new Error(
         "API_METRICS_TOKEN must contain at least 32 bytes when configured",
       );
-    const emailProvider = (process.env.EMAIL_PROVIDER ?? "development").toLowerCase();
+    const emailProvider = (
+      process.env.EMAIL_PROVIDER ?? "development"
+    ).toLowerCase();
     if (emailProvider !== "resend")
       throw new Error(
         "Production EMAIL_PROVIDER must be resend; development log-only transport is prohibited",
@@ -147,9 +149,7 @@ async function bootstrap(): Promise<void> {
   // API ورودی JSON محدود دارد؛ بدنه‌های بزرگ نباید حافظه سرویس را مصرف کنند.
   app.useBodyParser("json", { limit: "256kb" });
   app.setGlobalPrefix("api/v1");
-  app.use(
-    helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }),
-  );
+  app.use(helmet({ crossOriginEmbedderPolicy: false }));
   app.use(cookieParser());
   app.use(requestIdMiddleware);
   app.use((request: Request, response: Response, next: NextFunction) => {

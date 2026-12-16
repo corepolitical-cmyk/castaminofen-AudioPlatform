@@ -282,7 +282,6 @@ export class OrganizationsService {
         input.role,
         invitation.organizationId,
         rawToken,
-        expiresAt,
       );
       return {
         id: invitation.id,
@@ -428,7 +427,9 @@ export class OrganizationsService {
     const invitation = await this.prisma.creatorInvitation.findUnique({
       where: { tokenHash: sha256(rawToken) },
       include: {
-        organization: { select: { id: true, name: true, status: true, deletedAt: true } },
+        organization: {
+          select: { id: true, name: true, status: true, deletedAt: true },
+        },
         role: { select: { key: true, name: true } },
       },
     });
@@ -445,7 +446,6 @@ export class OrganizationsService {
         id: invitation.organization.id,
         name: invitation.organization.name,
       },
-      invitedEmail: invitation.emailNormalized,
       role: invitation.role,
       expiresAt: invitation.expiresAt,
     };
@@ -537,7 +537,6 @@ export class OrganizationsService {
       result.invitation.role.key,
       organizationId,
       rawToken,
-      expiresAt,
     );
     return {
       resent: true,
@@ -739,53 +738,52 @@ export class OrganizationsService {
       error.code === "P2002"
     );
   }
-}
 
-private async sendInvitationEmail(
-  email: string,
-  roleName: string,
-  organizationId: string,
-  rawToken: string,
-  expiresAt: Date,
-): Promise<{ accepted: boolean }> {
-  if (!this.accountEmail) return { accepted: false };
-  const organization = await this.prisma.creatorOrganization.findUnique({
-    where: { id: organizationId },
-    select: { name: true },
-  });
-  const ttlHours = this.readPositiveInteger(
-    "CREATOR_INVITATION_TTL_HOURS",
-    168,
-  );
-  const base = (
-    process.env.EMAIL_PUBLIC_BASE_URL ??
-    process.env.WEB_ORIGIN?.split(",")[0] ??
-    "http://localhost:3000"
-  ).replace(/\/$/, "");
-  try {
-    return await this.accountEmail.send({
-      kind: "creator_invitation",
-      to: email,
-      locale: "en",
-      organizationName: organization?.name ?? "Castaminofen",
-      roleName,
-      url: `${base}/en/creator-invitation?token=${encodeURIComponent(rawToken)}`,
-      expiresHours: ttlHours,
+  private async sendInvitationEmail(
+    email: string,
+    roleName: string,
+    organizationId: string,
+    rawToken: string,
+  ): Promise<{ accepted: boolean }> {
+    if (!this.accountEmail) return { accepted: false };
+    const organization = await this.prisma.creatorOrganization.findUnique({
+      where: { id: organizationId },
+      select: { name: true },
     });
-  } catch (error) {
-    process.stderr.write(
-      `${JSON.stringify({
-        service: "organization-email",
-        event: "invitation_delivery_failed",
-        organizationId,
-        error: error instanceof Error ? error.message : "unknown",
-      })}\n`,
+    const ttlHours = this.readPositiveInteger(
+      "CREATOR_INVITATION_TTL_HOURS",
+      168,
     );
-    return { accepted: false };
+    const base = (
+      process.env.EMAIL_PUBLIC_BASE_URL ??
+      process.env.WEB_ORIGIN?.split(",")[0] ??
+      "http://localhost:3000"
+    ).replace(/\/$/, "");
+    try {
+      return await this.accountEmail.send({
+        kind: "creator_invitation",
+        to: email,
+        locale: "en",
+        organizationName: organization?.name ?? "Castaminofen",
+        roleName,
+        url: `${base}/en/creator-invitation?token=${encodeURIComponent(rawToken)}`,
+        expiresHours: ttlHours,
+      });
+    } catch (error) {
+      process.stderr.write(
+        `${JSON.stringify({
+          service: "organization-email",
+          event: "invitation_delivery_failed",
+          organizationId,
+          error: error instanceof Error ? error.message : "unknown",
+        })}\n`,
+      );
+      return { accepted: false };
+    }
   }
-}
 
-private readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(process.env[name]);
-  return Number.isInteger(value) && value > 0 ? value : fallback;
+  private readPositiveInteger(name: string, fallback: number): number {
+    const value = Number(process.env[name]);
+    return Number.isInteger(value) && value > 0 ? value : fallback;
+  }
 }

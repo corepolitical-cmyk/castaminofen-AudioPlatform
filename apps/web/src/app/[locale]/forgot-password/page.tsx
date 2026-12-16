@@ -6,5 +6,7 @@ export default async function ForgotPasswordPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return <AccountRecoveryForm locale={locale === "fa" ? "fa" : "en"} mode="forgot" />;
+  return (
+    <AccountRecoveryForm locale={locale === "fa" ? "fa" : "en"} mode="forgot" />
+  );
 }

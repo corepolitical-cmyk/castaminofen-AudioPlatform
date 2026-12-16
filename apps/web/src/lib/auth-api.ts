@@ -239,10 +239,13 @@ export function confirmEmailVerification(token: string) {
 }
 
 export function forgotPassword(email: string, locale: "en" | "fa") {
-  return request<{ success: boolean; message: string }>("/auth/password/forgot", {
-    method: "POST",
-    body: JSON.stringify({ email, locale }),
-  });
+  return request<{ success: boolean; message: string }>(
+    "/auth/password/forgot",
+    {
+      method: "POST",
+      body: JSON.stringify({ email, locale }),
+    },
+  );
 }
 
 export function validatePasswordReset(token: string) {

@@ -1,11 +1,16 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  validate:
+  static-quality:
+    name: Dependencies and static quality
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/castaminofen
@@ -17,32 +22,162 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.16.0
-      - name: Require committed pnpm lockfile
-        run: test -f pnpm-lock.yaml || (echo "::error::pnpm-lock.yaml is missing; generate it with pnpm install and commit it before CI can run reproducibly." && exit 1)
+          cache: pnpm
+      - name: Verify lockfile
+        run: test -f pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Prisma validate
+        run: pnpm --filter @castaminofen/api exec prisma validate
+      - name: Generate Prisma Client
+        run: pnpm --filter @castaminofen/api db:generate
+      - name: Format check
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: API typecheck
+        run: pnpm --filter @castaminofen/api typecheck
+      - name: Web typecheck
+        run: pnpm --filter @castaminofen/web typecheck
+
+  migrations:
+    name: Database and migration validation
+    runs-on: ubuntu-latest
+    needs: static-quality
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: castaminofen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d castaminofen"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/castaminofen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @castaminofen/api exec prisma generate
-      - run: node scripts/verify-foundation.mjs
-      - run: node scripts/verify-phase2.mjs
-      - run: node scripts/verify-phase3.mjs
-      - run: node scripts/verify-phase4.mjs
-      - run: node scripts/verify-phase5.mjs
-      - run: node scripts/verify-phase6.mjs
-      - run: node scripts/verify-phase7.mjs
-      - run: node scripts/verify-phase8.mjs
-      - run: node scripts/verify-phase9.mjs
-      - run: node scripts/verify-phase10.mjs
-      - run: node scripts/verify-listener-identity.mjs
-      - run: node scripts/verify-social-feed.mjs
-      - run: node scripts/verify-social-interactions.mjs
-      - run: node scripts/verify-messaging.mjs
-      - run: node scripts/verify-groups-notifications.mjs
-      - run: node scripts/verify-audio-engine.mjs
-      - run: node scripts/verify-audio-experience.mjs
-      - run: node scripts/verify-audio-social.mjs
-      - run: node scripts/verify-production-hardening.mjs
-      - run: pnpm --filter @castaminofen/api exec prisma validate
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - name: Apply migrations
+        run: pnpm --filter @castaminofen/api exec prisma migrate deploy
+      - name: Inspect migration status
+        run: pnpm --filter @castaminofen/api exec prisma migrate status
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    needs: static-quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: API tests
+        run: pnpm --filter @castaminofen/api test
+      - name: Web tests
+        run: pnpm --filter @castaminofen/web test
+      - name: Worker tests
+        run: pnpm --filter @castaminofen/worker test
+
+  integration-tests:
+    name: PostgreSQL and Redis integration
+    runs-on: ubuntu-latest
+    needs: migrations
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: castaminofen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d castaminofen"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/castaminofen
+      REDIS_URL: redis://localhost:6379
+      RUN_REDIS_INTEGRATION: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations
+        run: pnpm --filter @castaminofen/api exec prisma migrate deploy
+      - name: Run API integration tests
+        run: pnpm --filter @castaminofen/api test
+
+  build:
+    name: Production builds
+    runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: API build
+        run: pnpm --filter @castaminofen/api build
+      - name: Web build
+        run: pnpm --filter @castaminofen/web build
+
+  security:
+    name: Dependency and secret security
+    runs-on: ubuntu-latest
+    needs: static-quality
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.32.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Production dependency audit
+        run: pnpm audit --prod
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2

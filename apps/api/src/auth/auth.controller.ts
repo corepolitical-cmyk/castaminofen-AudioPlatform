@@ -21,6 +21,8 @@ import {
 import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { AuthService } from "./auth.service";
+// Lifecycle DTO classes must remain runtime imports for Nest validation metadata.
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import {
   ChangePasswordDto,
   EmailVerificationConfirmDto,
@@ -233,9 +235,7 @@ export class AuthController {
 
   @Post("password/reset/validate")
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  async validatePasswordReset(
-    @Body() input: ValidatePasswordResetDto,
-  ) {
+  async validatePasswordReset(@Body() input: ValidatePasswordResetDto) {
     return this.auth.validatePasswordReset(input);
   }
 

@@ -10,29 +10,44 @@ export default function CreatorInvitationPage({
   params: Promise<{ locale: "en" | "fa" }>;
 }) {
   const [locale, setLocale] = useState<"en" | "fa">("en");
-  const [status, setStatus] = useState<"loading" | "ready" | "error" | "accepted">("loading");
-  const [details, setDetails] = useState<{ organization: { name: string }; role: { name: string }; invitedEmail: string } | null>(null);
+  const [status, setStatus] = useState<
+    "loading" | "ready" | "error" | "accepted"
+  >("loading");
+  const [details, setDetails] = useState<{
+    organization: { name: string };
+    role: { name: string };
+    invitedEmail: string;
+  } | null>(null);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    void params.then(({ locale: value }) => setLocale(value)).catch(() => setLocale("en"));
+    void params
+      .then(({ locale: value }) => setLocale(value))
+      .catch(() => setLocale("en"));
   }, [params]);
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("token");
     if (!token) {
       setStatus("error");
-      setMessage(locale === "fa" ? "دعوت نامعتبر است." : "The invitation is invalid.");
+      setMessage(
+        locale === "fa" ? "دعوت نامعتبر است." : "The invitation is invalid.",
+      );
       return;
     }
-    fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"}/creator/invitations/${encodeURIComponent(token)}`)
+    fetch(
+      `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"}/creator/invitations/${encodeURIComponent(token)}`,
+    )
       .then(async (response) => {
         const payload = await response.json();
-        if (!response.ok) throw new Error(payload?.error?.message || "Invitation is invalid");
+        if (!response.ok)
+          throw new Error(payload?.error?.message || "Invitation is invalid");
         setDetails(payload.data);
         setStatus("ready");
       })
       .catch((error) => {
         setStatus("error");
-        setMessage(error instanceof Error ? error.message : "Invitation is invalid");
+        setMessage(
+          error instanceof Error ? error.message : "Invitation is invalid",
+        );
       });
   }, [locale]);
   async function accept() {
@@ -46,25 +61,49 @@ export default function CreatorInvitationPage({
       setStatus("accepted");
     } catch (error) {
       setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Unable to accept invitation");
+      setMessage(
+        error instanceof Error ? error.message : "Unable to accept invitation",
+      );
     }
   }
   return (
     <main className="auth-page">
       <section className="auth-card" aria-live="polite">
-        <h1>{locale === "fa" ? "دعوت تیم سازنده" : "Creator team invitation"}</h1>
-        {status === "loading" && <p>{locale === "fa" ? "در حال بررسی…" : "Checking invitation…"}</p>}
+        <h1>
+          {locale === "fa" ? "دعوت تیم سازنده" : "Creator team invitation"}
+        </h1>
+        {status === "loading" && (
+          <p>{locale === "fa" ? "در حال بررسی…" : "Checking invitation…"}</p>
+        )}
         {status === "ready" && details && (
           <>
-            <p>{locale === "fa" ? "دعوت‌شده به" : "Invited to"}: <strong>{details.organization.name}</strong></p>
-            <p>{locale === "fa" ? "نقش" : "Role"}: <strong>{details.role.name}</strong></p>
+            <p>
+              {locale === "fa" ? "دعوت‌شده به" : "Invited to"}:{" "}
+              <strong>{details.organization.name}</strong>
+            </p>
+            <p>
+              {locale === "fa" ? "نقش" : "Role"}:{" "}
+              <strong>{details.role.name}</strong>
+            </p>
             <p>{details.invitedEmail}</p>
-            <button className="auth-submit" type="button" onClick={accept}>{locale === "fa" ? "پذیرفتن دعوت" : "Accept invitation"}</button>
+            <button className="auth-submit" type="button" onClick={accept}>
+              {locale === "fa" ? "پذیرفتن دعوت" : "Accept invitation"}
+            </button>
           </>
         )}
-        {status === "accepted" && <p>{locale === "fa" ? "به تیم اضافه شدی." : "You joined the team."}</p>}
-        {status === "error" && <p className="auth-error" role="alert">{message}</p>}
-        <Link href={`/${locale}/login`}>{locale === "fa" ? "ورود به حساب" : "Sign in"}</Link>
+        {status === "accepted" && (
+          <p>
+            {locale === "fa" ? "به تیم اضافه شدی." : "You joined the team."}
+          </p>
+        )}
+        {status === "error" && (
+          <p className="auth-error" role="alert">
+            {message}
+          </p>
+        )}
+        <Link href={`/${locale}/login`}>
+          {locale === "fa" ? "ورود به حساب" : "Sign in"}
+        </Link>
       </section>
     </main>
   );

@@ -561,8 +561,7 @@ export class AuthService {
       where: { tokenHash: sha256(rawToken) },
       include: { user: { select: { id: true, emailVerifiedAt: true } } },
     });
-    if (!token)
-      throw new NotFoundException("Verification link is invalid");
+    if (!token) throw new NotFoundException("Verification link is invalid");
     if (token.user.emailVerifiedAt)
       return { success: true, alreadyVerified: true };
     if (token.consumedAt)
@@ -582,13 +581,19 @@ export class AuthService {
             data: { consumedAt: now },
           });
           if (consumed.count !== 1)
-            throw new ConflictException("Verification link has already been used");
+            throw new ConflictException(
+              "Verification link has already been used",
+            );
           await tx.user.update({
             where: { id: token.userId },
             data: { emailVerifiedAt: now },
           });
           await tx.emailVerificationToken.updateMany({
-            where: { userId: token.userId, consumedAt: null, id: { not: token.id } },
+            where: {
+              userId: token.userId,
+              consumedAt: null,
+              id: { not: token.id },
+            },
             data: { consumedAt: now },
           });
           await tx.auditLog.create({
@@ -619,7 +624,8 @@ export class AuthService {
   async forgotPassword(input: ForgotPasswordDto, request: Request) {
     const generic = {
       success: true,
-      message: "If an eligible account exists, password reset instructions were sent",
+      message:
+        "If an eligible account exists, password reset instructions were sent",
     };
     const emailNormalized = input.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({
@@ -646,9 +652,7 @@ export class AuthService {
     const rawToken = createOpaqueToken();
     const expiresAt = new Date(
       now.getTime() +
-        this.readPositiveInteger("PASSWORD_RESET_TTL_MINUTES", 30) *
-          60 *
-          1000,
+        this.readPositiveInteger("PASSWORD_RESET_TTL_MINUTES", 30) * 60 * 1000,
     );
     await this.prisma.$transaction(
       async (tx) => {
@@ -686,7 +690,9 @@ export class AuthService {
       select: { id: true, expiresAt: true, consumedAt: true },
     });
     if (!token || token.consumedAt)
-      throw new BadRequestException("Reset link is invalid or has already been used");
+      throw new BadRequestException(
+        "Reset link is invalid or has already been used",
+      );
     if (token.expiresAt <= now)
       throw new BadRequestException("Reset link has expired");
     return { valid: true };
@@ -699,7 +705,9 @@ export class AuthService {
       select: { id: true, userId: true, expiresAt: true, consumedAt: true },
     });
     if (!token || token.consumedAt)
-      throw new BadRequestException("Reset link is invalid or has already been used");
+      throw new BadRequestException(
+        "Reset link is invalid or has already been used",
+      );
     if (token.expiresAt <= now)
       throw new BadRequestException("Reset link has expired");
 
@@ -731,7 +739,10 @@ export class AuthService {
             data: { revokedAt: now, revokeReason: "password_reset" },
           });
           await tx.refreshToken.updateMany({
-            where: { session: { is: { userId: token.userId } }, revokedAt: null },
+            where: {
+              session: { is: { userId: token.userId } },
+              revokedAt: null,
+            },
             data: { revokedAt: now },
           });
           await tx.auditLog.create({

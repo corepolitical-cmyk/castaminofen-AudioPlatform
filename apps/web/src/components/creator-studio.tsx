@@ -89,7 +89,9 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
   const [episodeSlug, setEpisodeSlug] = useState("");
   const [episodeAudioUrl, setEpisodeAudioUrl] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<"ADMIN" | "EDITOR" | "ANALYST">("EDITOR");
+  const [inviteRole, setInviteRole] = useState<"ADMIN" | "EDITOR" | "ANALYST">(
+    "EDITOR",
+  );
   const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
   const activeOrganization = useMemo(
     () => organizations.find((x) => x.organization.id === organizationId),
@@ -200,15 +202,24 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
     setError("");
     setSuccess("");
     try {
-      await authenticatedRequest(`/organizations/${organizationId}/invitations`, {
-        method: "POST",
-        body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
-      });
+      await authenticatedRequest(
+        `/organizations/${organizationId}/invitations`,
+        {
+          method: "POST",
+          body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
+        },
+      );
       setInviteEmail("");
       setSuccess(fa ? "دعوت ایجاد شد." : "Invitation created.");
       await loadInvitations(organizationId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : fa ? "خطا در ایجاد دعوت." : "Unable to create invitation.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : fa
+            ? "خطا در ایجاد دعوت."
+            : "Unable to create invitation.",
+      );
     } finally {
       setBusy(false);
     }
@@ -226,7 +237,13 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
       setSuccess(fa ? "دعوت مجدداً ارسال شد." : "Invitation resent.");
       await loadInvitations(organizationId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : fa ? "خطا در ارسال مجدد." : "Unable to resend.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : fa
+            ? "خطا در ارسال مجدد."
+            : "Unable to resend.",
+      );
     } finally {
       setBusy(false);
     }
@@ -244,7 +261,13 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
       setSuccess(fa ? "دعوت لغو شد." : "Invitation revoked.");
       await loadInvitations(organizationId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : fa ? "خطا در لغو دعوت." : "Unable to revoke.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : fa
+            ? "خطا در لغو دعوت."
+            : "Unable to revoke.",
+      );
     } finally {
       setBusy(false);
     }
@@ -517,9 +540,17 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
                   setError("");
                   try {
                     await requestEmailVerification(locale);
-                    setSuccess(fa ? "ایمیل تأیید ارسال شد." : "Verification email sent.");
+                    setSuccess(
+                      fa ? "ایمیل تأیید ارسال شد." : "Verification email sent.",
+                    );
                   } catch (e) {
-                    setError(e instanceof Error ? e.message : fa ? "ارسال ناموفق بود." : "Unable to send verification email.");
+                    setError(
+                      e instanceof Error
+                        ? e.message
+                        : fa
+                          ? "ارسال ناموفق بود."
+                          : "Unable to send verification email.",
+                    );
                   } finally {
                     setBusy(false);
                   }
@@ -570,34 +601,73 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
               <form className="studio-form" onSubmit={createInvitation}>
                 <label>
                   {fa ? "نشانی ایمیل" : "Email address"}
-                  <input type="email" required maxLength={320} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
+                  <input
+                    type="email"
+                    required
+                    maxLength={320}
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                  />
                 </label>
                 <label>
                   {fa ? "نقش" : "Role"}
-                  <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "ADMIN" | "EDITOR" | "ANALYST")}>
-                    {activeOrganization?.role.key === "OWNER" && <option value="ADMIN">{fa ? "مدیر" : "Administrator"}</option>}
+                  <select
+                    value={inviteRole}
+                    onChange={(e) =>
+                      setInviteRole(
+                        e.target.value as "ADMIN" | "EDITOR" | "ANALYST",
+                      )
+                    }
+                  >
+                    {activeOrganization?.role.key === "OWNER" && (
+                      <option value="ADMIN">
+                        {fa ? "مدیر" : "Administrator"}
+                      </option>
+                    )}
                     <option value="EDITOR">{fa ? "ویراستار" : "Editor"}</option>
-                    <option value="ANALYST">{fa ? "تحلیل‌گر" : "Analyst"}</option>
+                    <option value="ANALYST">
+                      {fa ? "تحلیل‌گر" : "Analyst"}
+                    </option>
                   </select>
                 </label>
-                <button disabled={busy}>{fa ? "ارسال دعوت" : "Send invitation"}</button>
+                <button disabled={busy}>
+                  {fa ? "ارسال دعوت" : "Send invitation"}
+                </button>
               </form>
               <div className="studio-list">
                 {invitations.map((invitation) => (
                   <article key={invitation.id} className="studio-row">
                     <div>
                       <strong>{invitation.email}</strong>
-                      <small>{invitation.role.name} · {invitation.status}</small>
+                      <small>
+                        {invitation.role.name} · {invitation.status}
+                      </small>
                     </div>
                     {invitation.status === "PENDING" && (
                       <div className="studio-row-actions">
-                        <button type="button" disabled={busy} onClick={() => void resendInvitation(invitation.id)}>{fa ? "ارسال مجدد" : "Resend"}</button>
-                        <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>{fa ? "لغو" : "Revoke"}</button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void resendInvitation(invitation.id)}
+                        >
+                          {fa ? "ارسال مجدد" : "Resend"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void revokeInvitation(invitation.id)}
+                        >
+                          {fa ? "لغو" : "Revoke"}
+                        </button>
                       </div>
                     )}
                   </article>
                 ))}
-                {!invitations.length && <p className="listener-muted">{fa ? "دعوت در انتظار وجود ندارد." : "No invitations yet."}</p>}
+                {!invitations.length && (
+                  <p className="listener-muted">
+                    {fa ? "دعوت در انتظار وجود ندارد." : "No invitations yet."}
+                  </p>
+                )}
               </div>
             </section>
           )}
