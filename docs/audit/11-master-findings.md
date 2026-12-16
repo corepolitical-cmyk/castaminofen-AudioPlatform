@@ -5,7 +5,7 @@
 | AUD-001 | Email verification flow is incomplete | HIGH | Authentication | `apps/api/src/auth/auth.service.ts`; auth DTO/controller; schema token models | Registration returns verification-required; no provider or endpoint | Creator/invitation workflows fail; accounts cannot be proven | Account lifecycle remains unusable for production | Provider intentionally deferred | Implement verification/resend provider and UI | Email provider/secrets | Live 2-account E2E |
 | AUD-002 | Password reset flow is missing | HIGH | Authentication | `PasswordResetToken` schema; auth modules | Token model exists; no reset endpoints/UI | Users cannot recover accounts | Support burden/account lockout | Deferred implementation | Implement signed/reset tokens, provider, throttles | Email provider | Auth integration/browser tests |
 | AUD-003 | Invitation delivery is missing | HIGH | Creator teams | `organizations.service.ts`; `auth.dto.ts` | API reports delivery not configured | Invitations cannot reliably reach teammates | Creator team adoption blocked | Email not configured | Implement transactional invitation delivery | Email provider | Invite/accept E2E |
-| AUD-004 | No first-party media upload/transcode pipeline | CRITICAL | Media | `apps/worker/src/main.ts`; RSS processor; episode schema | Episode audio URL remains external; only waveform ffmpeg exists | Playback can fail, expire, or depend on third parties | Media control, security, and scale gaps | Scope remains import-only | Signed upload, validation, transcode, storage/CDN, lifecycle | Worker/storage/CDN | End-to-end media fixtures |
+| AUD-004 | No first-party media upload/transcode pipeline | HIGH | Media | `apps/worker/src/main.ts`; RSS processor; episode schema | Episode audio URL remains external; only waveform ffmpeg exists | Playback can fail, expire, or depend on third parties | Media control, security, and scale gaps | Scope remains import-only | Signed upload, validation, transcode, storage/CDN, lifecycle | Worker/storage/CDN | End-to-end media fixtures |
 | AUD-005 | External RSS audio dependencies | HIGH | Reliability | `apps/worker/src/rss/feed-processor.ts` | Safe HTTP URL but stores source enclosure URL | Episodes disappear when source expires/removes | First-party uptime impossible | RSS-only import decision | Proxy/host media or explicit degraded-source state | Media pipeline | Live feed/media test |
 | AUD-006 | Offline downloads are production-only | MEDIUM | PWA | `apps/web/src/lib/offline-audio.ts`; `apps/web/public/sw.js` | Explicitly throws outside production | Offline feature unavailable in development and restricted in production | Cache behavior unverified; external CORS issue | PWA policy | Production PWA tests; host CORS/CACHE; storage quota | Browser/PWA | Browser offline test |
 | AUD-007 | Formatting debt | MEDIUM | Quality | Repository-wide | `format:check` reports 265 files | Indirect review speed/consistency | Large noisy diffs | Source formatting drift | Format and add CI enforcement | Prettier config | Format check pass |
@@ -33,11 +33,11 @@
 | Repository inventory/configuration | Fully inspected | Root/workspace/package/CI/Docker/scripts and source structure reviewed |
 | Documentation | Fully inspected at file inventory level; live claims cross-checked | Historical discrepancies identified; external docs/services not available |
 | Architecture | Fully inspected statically | Boundaries and dependencies traced |
-| Frontend routes/components/styles | Fully inspected statically | 320-1920 browser viewports and screenshots not available |
-| RTL/LTR | Partially inspected | Direction and logical CSS reviewed; no live browser RTL test |
-| Accessibility | Partially inspected | Semantic/focus patterns reviewed; WCAG tooling/browser test unavailable |
-| Product features | Fully statically traced; many partially runtime-verfied | Live auth/catalog/database only; no complete browser journey |
-| Backend/API | Fully statically traced; partially runtime-tested | Live health/catalog/register/login; authorization matrices not complete |
+| Frontend routes/components/styles | Fully inspected statically and partially browser-inspected | 320-1920 browser screenshots completed for home/explore; selected major routes at 320/390/768/1024/1440 |
+| RTL/LTR | Fully browser-inspected for home/explore overflow; interaction parity incomplete | English/Persian directory and route screenshots verified; full screen interaction matrix remains |
+| Accessibility | Partially inspected | Focus/ARIA patterns reviewed; automated WCAG and screen-reader testing remain incomplete |
+| Product features | Fully statically traced; partially runtime-verfied | Live auth/privacy/listener/social/admin/API and browser login completed; full journeys remain |
+| Backend/API | Fully statically traced; partially runtime-tested | Live health/catalog/register/login/logout/privacy/listener/social/admin; remaining authorization matrices incomplete |
 | Database/migrations | Fully inspected and migration-deployed locally | Fresh database only; no production history/restore |
 | Workers/Redis/storage | Statically inspected; limited runtime | Compose services healthy; workers/feed/MinIO uploads not live |
 | Security | Fully statically reviewed; limited runtime | Conceptual OWASP review; no external or destructive testing |
@@ -45,3 +45,58 @@
 | Performance/scalability | Partially inspected | No load test results; architectural risks identified |
 | UX/UI | Partially inspected | Server rendering inspected; browser screenshots unavailable |
 | Production operations | Partially inspected | Scripts/config reviewed; no deployed environment or restore drill |
+
+## Second-stage validation
+
+### Validation model
+
+- `CONFIRMED`: source evidence and a reproducible runtime result.
+- `PARTIALLY CONFIRMED`: source evidence is real, but the complete defect or impact is not runtime-verifiable.
+- `NOT REPRODUCED`: implementation/runtime did not reproduce the reported behavior.
+- `FALSE POSITIVE`: source and runtime evidence do not support the finding.
+- `NEEDS RUNTIME VERIFICATION`: source evidence exists, but external services or production behavior remain unavailable.
+
+### Finding validation
+
+| Finding | Status | Validation result |
+|---|---|---|
+| AUD-001 | CONFIRMED | Registration returns `emailVerificationRequired: true`; source has token models but no verification/reset provider or delivery flow |
+| AUD-002 | CONFIRMED | No reset endpoint/controller/provider exists |
+| AUD-003 | CONFIRMED | Organization invitation API reports `delivery: not_configured` outside development |
+| AUD-004 | CONFIRMED | Episode schema/worker/store external URLs; no upload/transcode/lifecycle pipeline |
+| AUD-005 | NEEDS RUNTIME VERIFICATION | Source stores external enclosure URLs; live third-party feed/media behavior was not benchmarked |
+| AUD-006 | PARTIALLY CONFIRMED | Source explicitly blocks downloads outside production PWA; browser PWA installation/download was not tested |
+| AUD-007 | CONFIRMED | `pnpm format:check` reported 265 files |
+| AUD-008 | CONFIRMED | `useEffect` unused in `apps/web/src/components/add-to-playlist-button.tsx` |
+| AUD-009 | CONFIRMED | CI has no live database/Redis/MinIO or migration deployment |
+| AUD-010 | CONFIRMED | Static regex verifiers include demonstrable false-negative/false-positive behavior |
+| AUD-011 | PARTIALLY CONFIRMED | Large direct-ORM services exist; maintainability impact is architectural risk, not a reproduced defect |
+| AUD-012 | CONFIRMED / PARTIALLY | Private profile follow and public profile lookup were denied in live tests; full social/messaging matrix remains incomplete |
+| AUD-013 | PARTIALLY CONFIRMED | Notification worker is separate and Docker Compose omits it; deployed-worker behavior was not available |
+| AUD-014 | NEEDS RUNTIME VERIFICATION | RSS parser/tests exist; live external feed import was not run |
+| AUD-015 | NEEDS RUNTIME VERIFICATION | Worker asserts ffmpeg; ffmpeg availability in a deployed image was not tested |
+| AUD-016 | CONFIRMED | No retention, purge, or archival policy/workflow is implemented or documented as a complete process |
+| AUD-017 | NEEDS RUNTIME VERIFICATION | Backup scripts exist; no executable encrypted restore drill was performed |
+| AUD-018 | CONFIRMED | Pino/health exist, but no error tracker or production metrics/alerting sink is configured |
+| AUD-019 | CONFIRMED | Listening history is explicitly treated as checkpoints and 30-minute session aggregation, not audited unique sessions |
+| AUD-020 | PARTIALLY CONFIRMED | Browser automation now inspected home/explore in both locales at all requested widths and major routes at selected widths; full a11y/screen-reader/complete route matrix remains unverified |
+| AUD-021 | FALSE POSITIVE | `.env` exists locally and is ignored; no tracked secret exposure was found |
+| AUD-022 | CONFIRMED | A live restart produced a Redis-throttler 500 on the health route, but subsequent ready/live calls passed after Redis became available |
+| AUD-023 | CONFIRMED | Historical status text says dependencies/Docker were unavailable despite current successful dependency and migration checks |
+
+### New findings
+
+- `AUD-024` — **Redis throttler startup race:** `RedisThrottlerStorage` uses `lazyConnect: true` and `enableOfflineQueue: false`, while no constructor/startup ping connects it. On the first request after service start, live Redis-backed throttling can return `Stream isn't writeable`. Observed once after restarting API and Redis. Severity: HIGH. Priority: P0 for deployment stability.
+- `AUD-025` — **French? No new locale issue found:** browser requested both locales and found no document-level horizontal overflow in home/explore at the full width matrix or the selected major route matrix. This finding supersedes the prior “previously reported mobile card-action menu overflow” concern.
+
+### Browser and journey evidence
+
+- Chromium was provisioned temporarily outside the repository.
+- Home and explore were captured in English and Persian at 320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440, and 1920 pixels.
+- Major routes were checked at 320, 390, 768, 1024, and 1440 pixels for each locale.
+- No document-level horizontal overflow was reproduced.
+- The media card-action menu was tested at 320, 360, 390, 430, 768, and 1024 pixels in both locales. It remained within the viewport in all 12 checks.
+- Browser registration/login/logout: login was observed in the browser; account registration/login API and logout/session revocation were observed live.
+- Live listener journeys: subscription, favorite, progress persistence, playlist creation/add-item, post/comment creation, and non-admin admin denial passed.
+- Private-profile follow was denied and public profile lookup returned not found for the private account.
+- Invalid bearer tokens and post-logout bearer tokens returned 401.
