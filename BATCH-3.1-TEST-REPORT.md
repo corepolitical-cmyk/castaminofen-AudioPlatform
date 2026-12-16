@@ -9,14 +9,14 @@
 
 ## Evidence
 
-| Command | Working directory | Exit | Result |
-|---|---|---:|---|
-| `pnpm --filter @castaminofen/api test` | repository root | 0 | PASS, 102 unit/tests plus integration suite as enabled |
-| `DATABASE_URL=... REDIS_URL=... RUN_POSTGRES_INTEGRATION=true RUN_REDIS_INTEGRATION=true pnpm --filter @castaminofen/api test` | repository root | 0 | PASS, 104 tests, 19 files |
-| `pnpm --filter @castaminofen/web test` | repository root | 0 | PASS, 11 tests |
-| `pnpm --filter @castaminofen/worker test` | repository root | 0 | PASS, 8 tests |
-| `DATABASE_URL=... pnpm --filter @castaminofen/api db:deploy` | repository root | 0 | PASS, 17 migrations found |
-| `DATABASE_URL=... pnpm --filter @castaminofen/api db:status` | repository root | 0 | PASS, schema up to date |
+| Command                                                                                                                        | Working directory | Exit | Result                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------- | ---: | ------------------------------------------------------ |
+| `pnpm --filter @castaminofen/api test`                                                                                         | repository root   |    0 | PASS, 102 unit/tests plus integration suite as enabled |
+| `DATABASE_URL=... REDIS_URL=... RUN_POSTGRES_INTEGRATION=true RUN_REDIS_INTEGRATION=true pnpm --filter @castaminofen/api test` | repository root   |    0 | PASS, 104 tests, 19 files                              |
+| `pnpm --filter @castaminofen/web test`                                                                                         | repository root   |    0 | PASS, 11 tests                                         |
+| `pnpm --filter @castaminofen/worker test`                                                                                      | repository root   |    0 | PASS, 8 tests                                          |
+| `DATABASE_URL=... pnpm --filter @castaminofen/api db:deploy`                                                                   | repository root   |    0 | PASS, 17 migrations found                              |
+| `DATABASE_URL=... pnpm --filter @castaminofen/api db:status`                                                                   | repository root   |    0 | PASS, schema up to date                                |
 
 ## Integration coverage
 

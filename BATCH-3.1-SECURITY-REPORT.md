@@ -22,8 +22,8 @@
 
 ## Verification
 
-| Command | Working directory | Exit | Result |
-|---|---|---:|---|
-| `pnpm --filter @castaminofen/api test` | repository root | 0 | PASS, 104 tests passed including integration flags |
-| `pnpm --filter @castaminofen/api lint` | repository root | 0 | PASS |
-| `pnpm audit --prod` | repository root | 0 | PASS |
+| Command                                | Working directory | Exit | Result                                             |
+| -------------------------------------- | ----------------- | ---: | -------------------------------------------------- |
+| `pnpm --filter @castaminofen/api test` | repository root   |    0 | PASS, 104 tests passed including integration flags |
+| `pnpm --filter @castaminofen/api lint` | repository root   |    0 | PASS                                               |
+| `pnpm audit --prod`                    | repository root   |    0 | PASS                                               |

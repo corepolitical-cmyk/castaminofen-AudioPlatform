@@ -563,12 +563,12 @@ export class AuthService {
       include: { user: { select: { id: true, emailVerifiedAt: true } } },
     });
     if (!token) throw new NotFoundException("Verification link is invalid");
-    if (token.user.emailVerifiedAt)
-      return { success: true, alreadyVerified: true };
     if (token.consumedAt)
       throw new ConflictException("Verification link has already been used");
     if (token.expiresAt <= now)
       throw new BadRequestException("Verification link has expired");
+    if (token.user.emailVerifiedAt)
+      return { success: true, alreadyVerified: true };
 
     try {
       await this.prisma.$transaction(

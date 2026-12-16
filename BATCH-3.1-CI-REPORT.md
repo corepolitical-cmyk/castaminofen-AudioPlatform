@@ -10,12 +10,12 @@
 
 ## Local evidence
 
-| Command | Working directory | Exit | Result |
-|---|---|---:|---|
-| `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/castaminofen pnpm --filter @castaminofen/api build` | repository root | 0 | PASS |
-| `pnpm --filter @castaminofen/worker typecheck` | repository root | 0 | PASS |
-| `pnpm --filter @castaminofen/worker lint` | repository root | 0 | PASS |
-| `pnpm --filter @castaminofen/worker build` | repository root | 0 | PASS |
-| `pnpm format:check` | repository root | 0 | PASS |
+| Command                                                                                                         | Working directory | Exit | Result |
+| --------------------------------------------------------------------------------------------------------------- | ----------------- | ---: | ------ |
+| `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/castaminofen pnpm --filter @castaminofen/api build` | repository root   |    0 | PASS   |
+| `pnpm --filter @castaminofen/worker typecheck`                                                                  | repository root   |    0 | PASS   |
+| `pnpm --filter @castaminofen/worker lint`                                                                       | repository root   |    0 | PASS   |
+| `pnpm --filter @castaminofen/worker build`                                                                      | repository root   |    0 | PASS   |
+| `pnpm format:check`                                                                                             | repository root   |    0 | PASS   |
 
 GitHub Actions execution: NOT VERIFIED. The workflow was syntax-reviewed and commands were matched to package scripts, but no hosted run was executed.
