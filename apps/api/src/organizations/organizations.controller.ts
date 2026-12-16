@@ -114,6 +114,34 @@ export class OrganizationsController {
     );
   }
 
+  @Get(":organizationId/invitations")
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions("organization.invitations.manage")
+  listInvitations(
+    @Param("organizationId") organizationId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.organizations.listInvitations(
+      organizationId,
+      request.auth.userId,
+    );
+  }
+
+  @Post(":organizationId/invitations/:invitationId/resend")
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions("organization.invitations.manage")
+  resendInvitation(
+    @Param("organizationId") organizationId: string,
+    @Param("invitationId") invitationId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.organizations.resendInvitation(
+      organizationId,
+      invitationId,
+      request.auth.userId,
+    );
+  }
+
   @Delete(":organizationId/invitations/:invitationId")
   @UseGuards(PermissionsGuard)
   @RequirePermissions("organization.invitations.manage")

@@ -8,7 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import Link from "next/link";
-import { authenticatedRequest } from "@/lib/auth-api";
+import { authenticatedRequest, requestEmailVerification } from "@/lib/auth-api";
 import { useAuthStore } from "@/lib/auth-store";
 import { Dialog } from "@castaminofen/ui";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -54,6 +54,13 @@ type Overview = {
   }[];
   metricsBasis: string;
 };
+type TeamInvitation = {
+  id: string;
+  email: string;
+  role: { key: string; name: string };
+  status: string;
+  expiresAt: string;
+};
 
 export function CreatorStudio({ locale }: { locale: Locale }) {
   const fa = locale === "fa";
@@ -81,6 +88,9 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
   const [episodeTitle, setEpisodeTitle] = useState("");
   const [episodeSlug, setEpisodeSlug] = useState("");
   const [episodeAudioUrl, setEpisodeAudioUrl] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"ADMIN" | "EDITOR" | "ANALYST">("EDITOR");
+  const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
   const activeOrganization = useMemo(
     () => organizations.find((x) => x.organization.id === organizationId),
     [organizations, organizationId],
@@ -93,6 +103,16 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
     const result = await authenticatedRequest<Organization[]>("/organizations");
     setOrganizations(result);
     setOrganizationId((current) => current || result[0]?.organization.id || "");
+  }, []);
+  const loadInvitations = useCallback(async (id: string) => {
+    try {
+      const result = await authenticatedRequest<TeamInvitation[]>(
+        `/organizations/${id}/invitations`,
+      );
+      setInvitations(result);
+    } catch {
+      setInvitations([]);
+    }
   }, []);
 
   const loadStudio = useCallback(
@@ -139,8 +159,11 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
   }, [ready, user?.id, loadOrganizations]);
 
   useEffect(() => {
-    if (organizationId) void loadStudio(organizationId);
-  }, [organizationId, loadStudio]);
+    if (organizationId) {
+      void loadStudio(organizationId);
+      void loadInvitations(organizationId);
+    }
+  }, [organizationId, loadStudio, loadInvitations]);
 
   async function createOrganization(event: FormEvent) {
     event.preventDefault();
@@ -165,6 +188,63 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
       setError(
         e instanceof Error ? e.message : "Unable to create creator workspace.",
       );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createInvitation(event: FormEvent) {
+    event.preventDefault();
+    if (!organizationId) return;
+    setBusy(true);
+    setError("");
+    setSuccess("");
+    try {
+      await authenticatedRequest(`/organizations/${organizationId}/invitations`, {
+        method: "POST",
+        body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
+      });
+      setInviteEmail("");
+      setSuccess(fa ? "دعوت ایجاد شد." : "Invitation created.");
+      await loadInvitations(organizationId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : fa ? "خطا در ایجاد دعوت." : "Unable to create invitation.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendInvitation(invitationId: string) {
+    if (!organizationId) return;
+    setBusy(true);
+    setError("");
+    try {
+      await authenticatedRequest(
+        `/organizations/${organizationId}/invitations/${invitationId}/resend`,
+        { method: "POST" },
+      );
+      setSuccess(fa ? "دعوت مجدداً ارسال شد." : "Invitation resent.");
+      await loadInvitations(organizationId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : fa ? "خطا در ارسال مجدد." : "Unable to resend.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revokeInvitation(invitationId: string) {
+    if (!organizationId) return;
+    setBusy(true);
+    setError("");
+    try {
+      await authenticatedRequest(
+        `/organizations/${organizationId}/invitations/${invitationId}`,
+        { method: "DELETE" },
+      );
+      setSuccess(fa ? "دعوت لغو شد." : "Invitation revoked.");
+      await loadInvitations(organizationId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : fa ? "خطا در لغو دعوت." : "Unable to revoke.");
     } finally {
       setBusy(false);
     }
@@ -428,6 +508,26 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
               </select>
             </label>
             <span>{activeOrganization?.role.name}</span>
+            {!user.emailVerifiedAt && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    await requestEmailVerification(locale);
+                    setSuccess(fa ? "ایمیل تأیید ارسال شد." : "Verification email sent.");
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : fa ? "ارسال ناموفق بود." : "Unable to send verification email.");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {fa ? "ارسال دوباره تأیید ایمیل" : "Resend verification email"}
+              </button>
+            )}
           </div>
           <section className="studio-stats">
             <div>
@@ -459,6 +559,48 @@ export function CreatorStudio({ locale }: { locale: Locale }) {
               </span>
             </div>
           </section>
+          {["OWNER", "ADMIN"].includes(activeOrganization?.role.key ?? "") && (
+            <section className="studio-panel">
+              <div className="studio-section-head">
+                <div>
+                  <span className="listener-eyebrow">TEAM MANAGEMENT</span>
+                  <h2>{fa ? "دعوت اعضای تیم" : "Team invitations"}</h2>
+                </div>
+              </div>
+              <form className="studio-form" onSubmit={createInvitation}>
+                <label>
+                  {fa ? "نشانی ایمیل" : "Email address"}
+                  <input type="email" required maxLength={320} value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
+                </label>
+                <label>
+                  {fa ? "نقش" : "Role"}
+                  <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value as "ADMIN" | "EDITOR" | "ANALYST")}>
+                    {activeOrganization?.role.key === "OWNER" && <option value="ADMIN">{fa ? "مدیر" : "Administrator"}</option>}
+                    <option value="EDITOR">{fa ? "ویراستار" : "Editor"}</option>
+                    <option value="ANALYST">{fa ? "تحلیل‌گر" : "Analyst"}</option>
+                  </select>
+                </label>
+                <button disabled={busy}>{fa ? "ارسال دعوت" : "Send invitation"}</button>
+              </form>
+              <div className="studio-list">
+                {invitations.map((invitation) => (
+                  <article key={invitation.id} className="studio-row">
+                    <div>
+                      <strong>{invitation.email}</strong>
+                      <small>{invitation.role.name} · {invitation.status}</small>
+                    </div>
+                    {invitation.status === "PENDING" && (
+                      <div className="studio-row-actions">
+                        <button type="button" disabled={busy} onClick={() => void resendInvitation(invitation.id)}>{fa ? "ارسال مجدد" : "Resend"}</button>
+                        <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>{fa ? "لغو" : "Revoke"}</button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+                {!invitations.length && <p className="listener-muted">{fa ? "دعوت در انتظار وجود ندارد." : "No invitations yet."}</p>}
+              </div>
+            </section>
+          )}
           <section className="studio-panel">
             <div className="studio-section-head">
               <div>

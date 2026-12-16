@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
 } from "@nestjs/common";
 import { JwtService } from "./jwt.service";
 import { PrismaService } from "../database/prisma.service";
@@ -16,6 +17,12 @@ import {
 import { argon2id, hash, verify } from "argon2";
 import type { Request } from "express";
 import type { ChangePasswordDto, LoginDto, RegisterDto } from "./auth.dto";
+import type {
+  ForgotPasswordDto,
+  ResetPasswordDto,
+  ValidatePasswordResetDto,
+} from "./auth.dto";
+import { AccountEmailService } from "../notifications/account-email.service";
 
 const ACCESS_TTL_SECONDS = 10 * 60;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -27,6 +34,8 @@ export class AuthService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(JwtService) private readonly jwt: JwtService,
+    @Inject(AccountEmailService)
+    private readonly accountEmail?: AccountEmailService,
   ) {}
 
   async register(input: RegisterDto, request: Request) {
@@ -41,6 +50,13 @@ export class AuthService {
     const csrfToken = createOpaqueToken(32);
     const familyId = createOpaqueToken(24);
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+    const verificationToken = createOpaqueToken();
+    const verificationExpiresAt = new Date(
+      Date.now() +
+        this.readPositiveInteger("EMAIL_VERIFICATION_TTL_MINUTES", 60) *
+          60 *
+          1000,
+    );
     const userAgent = request.headers["user-agent"]?.slice(0, 512) ?? null;
     const ipAddressHash = hashIpAddress(request.ip);
     try {
@@ -92,11 +108,18 @@ export class AuthService {
               ipAddressHash,
             },
           });
+          await tx.emailVerificationToken.create({
+            data: {
+              userId: user.id,
+              tokenHash: sha256(verificationToken),
+              expiresAt: verificationExpiresAt,
+            },
+          });
           return { user, session };
         },
         { isolationLevel: "Serializable" },
       );
-      return {
+      const result = {
         accessToken: await this.jwt.signAccessToken(
           created.user.id,
           created.session.id,
@@ -108,6 +131,14 @@ export class AuthService {
         user: created.user,
         emailVerificationRequired: true,
       };
+      await this.sendVerificationEmail(
+        created.user.id,
+        created.user.email,
+        created.user.profile?.displayName ?? created.user.email,
+        input.locale,
+        verificationToken,
+      );
+      return result;
     } catch (error) {
       if (this.isUniqueViolation(error))
         throw new ConflictException(
@@ -447,6 +478,287 @@ export class AuthService {
     return this.createSession(userId, request);
   }
 
+  async requestEmailVerification(
+    userId: string,
+    locale: "en" | "fa",
+    request: Request,
+  ) {
+    const now = new Date();
+    const cooldownSeconds = this.readPositiveInteger(
+      "EMAIL_RESEND_COOLDOWN_SECONDS",
+      60,
+    );
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        emailVerifiedAt: true,
+        status: true,
+        deletedAt: true,
+        profile: { select: { displayName: true } },
+      },
+    });
+    if (!user || user.status !== "ACTIVE" || user.deletedAt)
+      throw new UnauthorizedException("Account unavailable");
+    if (user.emailVerifiedAt)
+      return { success: true, emailVerified: true, cooldownSeconds: 0 };
+
+    const latest = await this.prisma.emailVerificationToken.findFirst({
+      where: { userId, consumedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: "desc" },
+    });
+    if (
+      latest &&
+      latest.createdAt.getTime() + cooldownSeconds * 1000 > now.getTime()
+    ) {
+      throw new ConflictException(
+        `Please wait ${cooldownSeconds} seconds before requesting another email`,
+      );
+    }
+
+    const rawToken = createOpaqueToken();
+    const expiresAt = new Date(
+      now.getTime() +
+        this.readPositiveInteger("EMAIL_VERIFICATION_TTL_MINUTES", 60) *
+          60 *
+          1000,
+    );
+    await this.prisma.$transaction(
+      async (tx) => {
+        await tx.emailVerificationToken.updateMany({
+          where: { userId, consumedAt: null },
+          data: { consumedAt: now },
+        });
+        await tx.emailVerificationToken.create({
+          data: { userId, tokenHash: sha256(rawToken), expiresAt },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorUserId: userId,
+            action: "auth.email_verification_requested",
+            targetType: "user",
+            targetId: userId,
+            ipAddressHash: hashIpAddress(request.ip),
+          },
+        });
+      },
+      { isolationLevel: "Serializable" },
+    );
+    await this.sendVerificationEmail(
+      userId,
+      user.email,
+      user.profile?.displayName ?? user.email,
+      locale,
+      rawToken,
+    );
+    return { success: true, emailVerified: false, cooldownSeconds };
+  }
+
+  async confirmEmailVerification(rawToken: string, request: Request) {
+    const now = new Date();
+    const token = await this.prisma.emailVerificationToken.findUnique({
+      where: { tokenHash: sha256(rawToken) },
+      include: { user: { select: { id: true, emailVerifiedAt: true } } },
+    });
+    if (!token)
+      throw new NotFoundException("Verification link is invalid");
+    if (token.user.emailVerifiedAt)
+      return { success: true, alreadyVerified: true };
+    if (token.consumedAt)
+      throw new ConflictException("Verification link has already been used");
+    if (token.expiresAt <= now)
+      throw new BadRequestException("Verification link has expired");
+
+    try {
+      await this.prisma.$transaction(
+        async (tx) => {
+          const consumed = await tx.emailVerificationToken.updateMany({
+            where: {
+              id: token.id,
+              consumedAt: null,
+              expiresAt: { gt: now },
+            },
+            data: { consumedAt: now },
+          });
+          if (consumed.count !== 1)
+            throw new ConflictException("Verification link has already been used");
+          await tx.user.update({
+            where: { id: token.userId },
+            data: { emailVerifiedAt: now },
+          });
+          await tx.emailVerificationToken.updateMany({
+            where: { userId: token.userId, consumedAt: null, id: { not: token.id } },
+            data: { consumedAt: now },
+          });
+          await tx.auditLog.create({
+            data: {
+              actorUserId: token.userId,
+              action: "auth.email_verified",
+              targetType: "user",
+              targetId: token.userId,
+              ipAddressHash: hashIpAddress(request.ip),
+            },
+          });
+        },
+        { isolationLevel: "Serializable" },
+      );
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2034"
+      )
+        throw new ConflictException("Verification link has already been used");
+      throw error;
+    }
+    return { success: true, alreadyVerified: false };
+  }
+
+  async forgotPassword(input: ForgotPasswordDto, request: Request) {
+    const generic = {
+      success: true,
+      message: "If an eligible account exists, password reset instructions were sent",
+    };
+    const emailNormalized = input.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { emailNormalized },
+      select: { id: true, email: true, status: true, deletedAt: true },
+    });
+    if (!user || user.status !== "ACTIVE" || user.deletedAt) return generic;
+
+    const now = new Date();
+    const cooldownSeconds = this.readPositiveInteger(
+      "EMAIL_RESEND_COOLDOWN_SECONDS",
+      60,
+    );
+    const latest = await this.prisma.passwordResetToken.findFirst({
+      where: { userId: user.id, consumedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: "desc" },
+    });
+    if (
+      latest &&
+      latest.createdAt.getTime() + cooldownSeconds * 1000 > now.getTime()
+    )
+      return generic;
+
+    const rawToken = createOpaqueToken();
+    const expiresAt = new Date(
+      now.getTime() +
+        this.readPositiveInteger("PASSWORD_RESET_TTL_MINUTES", 30) *
+          60 *
+          1000,
+    );
+    await this.prisma.$transaction(
+      async (tx) => {
+        await tx.passwordResetToken.updateMany({
+          where: { userId: user.id, consumedAt: null },
+          data: { consumedAt: now },
+        });
+        await tx.passwordResetToken.create({
+          data: { userId: user.id, tokenHash: sha256(rawToken), expiresAt },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorUserId: user.id,
+            action: "auth.password_reset_requested",
+            targetType: "user",
+            targetId: user.id,
+            ipAddressHash: hashIpAddress(request.ip),
+          },
+        });
+      },
+      { isolationLevel: "Serializable" },
+    );
+    await this.sendPasswordResetEmail(
+      user.email,
+      input.locale ?? "en",
+      rawToken,
+    );
+    return generic;
+  }
+
+  async validatePasswordReset(input: ValidatePasswordResetDto) {
+    const now = new Date();
+    const token = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash: sha256(input.token) },
+      select: { id: true, expiresAt: true, consumedAt: true },
+    });
+    if (!token || token.consumedAt)
+      throw new BadRequestException("Reset link is invalid or has already been used");
+    if (token.expiresAt <= now)
+      throw new BadRequestException("Reset link has expired");
+    return { valid: true };
+  }
+
+  async resetPassword(input: ResetPasswordDto, request: Request) {
+    const now = new Date();
+    const token = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash: sha256(input.token) },
+      select: { id: true, userId: true, expiresAt: true, consumedAt: true },
+    });
+    if (!token || token.consumedAt)
+      throw new BadRequestException("Reset link is invalid or has already been used");
+    if (token.expiresAt <= now)
+      throw new BadRequestException("Reset link has expired");
+
+    const passwordHash = await hash(input.newPassword, {
+      type: argon2id,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+    });
+    try {
+      await this.prisma.$transaction(
+        async (tx) => {
+          const consumed = await tx.passwordResetToken.updateMany({
+            where: { id: token.id, consumedAt: null, expiresAt: { gt: now } },
+            data: { consumedAt: now },
+          });
+          if (consumed.count !== 1)
+            throw new ConflictException("Reset link has already been used");
+          await tx.user.update({
+            where: { id: token.userId },
+            data: { passwordHash, passwordChangedAt: now },
+          });
+          await tx.passwordResetToken.updateMany({
+            where: { userId: token.userId, consumedAt: null },
+            data: { consumedAt: now },
+          });
+          await tx.accountSession.updateMany({
+            where: { userId: token.userId, revokedAt: null },
+            data: { revokedAt: now, revokeReason: "password_reset" },
+          });
+          await tx.refreshToken.updateMany({
+            where: { session: { is: { userId: token.userId } }, revokedAt: null },
+            data: { revokedAt: now },
+          });
+          await tx.auditLog.create({
+            data: {
+              actorUserId: token.userId,
+              action: "auth.password_reset_completed",
+              targetType: "user",
+              targetId: token.userId,
+              ipAddressHash: hashIpAddress(request.ip),
+            },
+          });
+        },
+        { isolationLevel: "Serializable" },
+      );
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2034"
+      )
+        throw new ConflictException("Reset link has already been used");
+      throw error;
+    }
+    return { success: true };
+  }
+
   async listSessions(userId: string, currentSessionId: string) {
     const sessions = await this.prisma.accountSession.findMany({
       where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
@@ -582,6 +894,77 @@ export class AuthService {
       },
     );
     return this.dummyPasswordHashPromise;
+  }
+
+  private async sendVerificationEmail(
+    userId: string,
+    email: string,
+    displayName: string,
+    locale: "en" | "fa",
+    rawToken: string,
+  ): Promise<void> {
+    if (!this.accountEmail) return;
+    const ttl = this.readPositiveInteger("EMAIL_VERIFICATION_TTL_MINUTES", 60);
+    const base = (
+      process.env.EMAIL_PUBLIC_BASE_URL ??
+      process.env.WEB_ORIGIN?.split(",")[0] ??
+      "http://localhost:3000"
+    ).replace(/\/$/, "");
+    try {
+      await this.accountEmail.send({
+        kind: "verification",
+        to: email,
+        locale,
+        displayName,
+        url: `${base}/${locale}/verify-email?token=${encodeURIComponent(rawToken)}`,
+        expiresMinutes: ttl,
+      });
+    } catch (error) {
+      process.stderr.write(
+        `${JSON.stringify({
+          service: "auth-email",
+          event: "verification_delivery_failed",
+          userId,
+          error: error instanceof Error ? error.message : "unknown",
+        })}\n`,
+      );
+    }
+  }
+
+  private async sendPasswordResetEmail(
+    email: string,
+    locale: "en" | "fa",
+    rawToken: string,
+  ): Promise<void> {
+    if (!this.accountEmail) return;
+    const ttl = this.readPositiveInteger("PASSWORD_RESET_TTL_MINUTES", 30);
+    const base = (
+      process.env.EMAIL_PUBLIC_BASE_URL ??
+      process.env.WEB_ORIGIN?.split(",")[0] ??
+      "http://localhost:3000"
+    ).replace(/\/$/, "");
+    try {
+      await this.accountEmail.send({
+        kind: "password_reset",
+        to: email,
+        locale,
+        url: `${base}/${locale}/reset-password?token=${encodeURIComponent(rawToken)}`,
+        expiresMinutes: ttl,
+      });
+    } catch (error) {
+      process.stderr.write(
+        `${JSON.stringify({
+          service: "auth-email",
+          event: "password_reset_delivery_failed",
+          error: error instanceof Error ? error.message : "unknown",
+        })}\n`,
+      );
+    }
+  }
+
+  private readPositiveInteger(name: string, fallback: number): number {
+    const value = Number(process.env[name]);
+    return Number.isInteger(value) && value > 0 ? value : fallback;
   }
 
   private isUniqueViolation(error: unknown): boolean {

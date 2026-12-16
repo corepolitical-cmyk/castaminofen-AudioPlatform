@@ -120,6 +120,17 @@ function validateEnvironment(): void {
       throw new Error(
         "API_METRICS_TOKEN must contain at least 32 bytes when configured",
       );
+    const emailProvider = (process.env.EMAIL_PROVIDER ?? "development").toLowerCase();
+    if (emailProvider !== "resend")
+      throw new Error(
+        "Production EMAIL_PROVIDER must be resend; development log-only transport is prohibited",
+      );
+    if (!process.env.RESEND_API_KEY)
+      throw new Error("Production RESEND_API_KEY is required");
+    if (!process.env.EMAIL_FROM_ADDRESS)
+      throw new Error("Production EMAIL_FROM_ADDRESS is required");
+    if (!process.env.EMAIL_PUBLIC_BASE_URL)
+      throw new Error("Production EMAIL_PUBLIC_BASE_URL is required");
   }
 }
 

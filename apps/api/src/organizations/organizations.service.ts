@@ -15,10 +15,15 @@ import {
 } from "../common/security/crypto";
 import type { CreateOrganizationDto, InviteMemberDto } from "../auth/auth.dto";
 import type { Request } from "express";
+import { AccountEmailService } from "../notifications/account-email.service";
 
 @Injectable()
 export class OrganizationsService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(AccountEmailService)
+    private readonly accountEmail?: AccountEmailService,
+  ) {}
 
   async create(userId: string, input: CreateOrganizationDto, request: Request) {
     try {
@@ -272,16 +277,20 @@ export class OrganizationsService {
         },
         { isolationLevel: "Serializable" },
       );
+      const delivery = await this.sendInvitationEmail(
+        emailNormalized,
+        input.role,
+        invitation.organizationId,
+        rawToken,
+        expiresAt,
+      );
       return {
         id: invitation.id,
         email: emailNormalized,
         role: input.role,
         status: invitation.status,
         expiresAt,
-        delivery: "not_configured",
-        ...(["development", "test"].includes(process.env.NODE_ENV ?? "")
-          ? { developmentToken: rawToken }
-          : {}),
+        delivery: delivery.accepted ? "accepted" : "development_log_only",
       };
     } catch (error) {
       if (this.isUniqueViolation(error))
@@ -378,6 +387,162 @@ export class OrganizationsService {
         throw new ConflictException("Invitation has already been used");
       throw error;
     }
+  }
+
+  async listInvitations(organizationId: string, actorUserId: string) {
+    const actor = await this.prisma.creatorMembership.findUnique({
+      where: {
+        organizationId_userId: { organizationId, userId: actorUserId },
+      },
+      include: { role: true, organization: true },
+    });
+    if (
+      !actor ||
+      actor.organization.status !== "ACTIVE" ||
+      actor.organization.deletedAt ||
+      !["OWNER", "ADMIN"].includes(actor.role.key)
+    )
+      throw new ForbiddenException("Invitation permission is required");
+    const invitations = await this.prisma.creatorInvitation.findMany({
+      where: { organizationId },
+      orderBy: { createdAt: "desc" },
+      include: { role: { select: { key: true, name: true } } },
+    });
+    return invitations.map((invitation) => ({
+      id: invitation.id,
+      email: invitation.emailNormalized,
+      role: invitation.role,
+      status:
+        invitation.status === "PENDING" && invitation.expiresAt <= new Date()
+          ? "EXPIRED"
+          : invitation.status,
+      expiresAt: invitation.expiresAt,
+      acceptedAt: invitation.acceptedAt,
+      revokedAt: invitation.revokedAt,
+      createdAt: invitation.createdAt,
+    }));
+  }
+
+  async validateInvitation(rawToken: string) {
+    const now = new Date();
+    const invitation = await this.prisma.creatorInvitation.findUnique({
+      where: { tokenHash: sha256(rawToken) },
+      include: {
+        organization: { select: { id: true, name: true, status: true, deletedAt: true } },
+        role: { select: { key: true, name: true } },
+      },
+    });
+    if (
+      !invitation ||
+      invitation.status !== "PENDING" ||
+      invitation.expiresAt <= now ||
+      invitation.organization.status !== "ACTIVE" ||
+      invitation.organization.deletedAt
+    )
+      throw new NotFoundException("Invitation is invalid or expired");
+    return {
+      organization: {
+        id: invitation.organization.id,
+        name: invitation.organization.name,
+      },
+      invitedEmail: invitation.emailNormalized,
+      role: invitation.role,
+      expiresAt: invitation.expiresAt,
+    };
+  }
+
+  async resendInvitation(
+    organizationId: string,
+    invitationId: string,
+    actorUserId: string,
+  ) {
+    const now = new Date();
+    const rawToken = createOpaqueToken();
+    const expiresAt = new Date(
+      now.getTime() +
+        this.readPositiveInteger("CREATOR_INVITATION_TTL_HOURS", 168) *
+          60 *
+          60 *
+          1000,
+    );
+    const cooldownSeconds = this.readPositiveInteger(
+      "EMAIL_RESEND_COOLDOWN_SECONDS",
+      60,
+    );
+    const result = await this.prisma.$transaction(
+      async (tx) => {
+        const actor = await tx.creatorMembership.findUnique({
+          where: {
+            organizationId_userId: { organizationId, userId: actorUserId },
+          },
+          include: { role: true, organization: true },
+        });
+        if (
+          !actor ||
+          actor.organization.status !== "ACTIVE" ||
+          actor.organization.deletedAt ||
+          !["OWNER", "ADMIN"].includes(actor.role.key)
+        )
+          throw new ForbiddenException("Invitation permission is required");
+        const invitation = await tx.creatorInvitation.findFirst({
+          where: { id: invitationId, organizationId, status: "PENDING" },
+          include: { role: true },
+        });
+        if (!invitation)
+          throw new NotFoundException("Pending invitation not found");
+        if (invitation.role.key === "ADMIN" && actor.role.key !== "OWNER")
+          throw new ForbiddenException(
+            "Only the owner can resend administrator invitations",
+          );
+        if (
+          invitation.createdAt.getTime() + cooldownSeconds * 1000 >
+          now.getTime()
+        )
+          throw new ConflictException(
+            `Please wait ${cooldownSeconds} seconds before resending`,
+          );
+        if (invitation.expiresAt <= now) {
+          await tx.creatorInvitation.update({
+            where: { id: invitation.id },
+            data: { status: "EXPIRED" },
+          });
+          throw new NotFoundException("Invitation has expired");
+        }
+        await tx.creatorInvitation.update({
+          where: { id: invitation.id },
+          data: {
+            tokenHash: sha256(rawToken),
+            expiresAt,
+            createdAt: now,
+          },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorUserId,
+            organizationId,
+            action: "organization.invitation_resend",
+            targetType: "invitation",
+            targetId: invitation.id,
+          },
+        });
+        return {
+          invitation,
+          organizationName: actor.organization.name,
+        };
+      },
+      { isolationLevel: "Serializable" },
+    );
+    const delivery = await this.sendInvitationEmail(
+      result.invitation.emailNormalized,
+      result.invitation.role.key,
+      organizationId,
+      rawToken,
+      expiresAt,
+    );
+    return {
+      resent: true,
+      delivery: delivery.accepted ? "accepted" : "development_log_only",
+    };
   }
 
   async revokeInvitation(
@@ -574,4 +739,53 @@ export class OrganizationsService {
       error.code === "P2002"
     );
   }
+}
+
+private async sendInvitationEmail(
+  email: string,
+  roleName: string,
+  organizationId: string,
+  rawToken: string,
+  expiresAt: Date,
+): Promise<{ accepted: boolean }> {
+  if (!this.accountEmail) return { accepted: false };
+  const organization = await this.prisma.creatorOrganization.findUnique({
+    where: { id: organizationId },
+    select: { name: true },
+  });
+  const ttlHours = this.readPositiveInteger(
+    "CREATOR_INVITATION_TTL_HOURS",
+    168,
+  );
+  const base = (
+    process.env.EMAIL_PUBLIC_BASE_URL ??
+    process.env.WEB_ORIGIN?.split(",")[0] ??
+    "http://localhost:3000"
+  ).replace(/\/$/, "");
+  try {
+    return await this.accountEmail.send({
+      kind: "creator_invitation",
+      to: email,
+      locale: "en",
+      organizationName: organization?.name ?? "Castaminofen",
+      roleName,
+      url: `${base}/en/creator-invitation?token=${encodeURIComponent(rawToken)}`,
+      expiresHours: ttlHours,
+    });
+  } catch (error) {
+    process.stderr.write(
+      `${JSON.stringify({
+        service: "organization-email",
+        event: "invitation_delivery_failed",
+        organizationId,
+        error: error instanceof Error ? error.message : "unknown",
+      })}\n`,
+    );
+    return { accepted: false };
+  }
+}
+
+private readPositiveInteger(name: string, fallback: number): number {
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
 }

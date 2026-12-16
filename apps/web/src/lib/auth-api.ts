@@ -219,3 +219,42 @@ export function revokeSession(id: string) {
     { method: "DELETE" },
   );
 }
+
+export function requestEmailVerification(locale: "en" | "fa") {
+  return authenticatedRequest<{
+    success: boolean;
+    emailVerified: boolean;
+    cooldownSeconds: number;
+  }>("/auth/email/verification/request", {
+    method: "POST",
+    body: JSON.stringify({ locale }),
+  });
+}
+
+export function confirmEmailVerification(token: string) {
+  return request<{ success: boolean; alreadyVerified: boolean }>(
+    "/auth/email/verification/confirm",
+    { method: "POST", body: JSON.stringify({ token }) },
+  );
+}
+
+export function forgotPassword(email: string, locale: "en" | "fa") {
+  return request<{ success: boolean; message: string }>("/auth/password/forgot", {
+    method: "POST",
+    body: JSON.stringify({ email, locale }),
+  });
+}
+
+export function validatePasswordReset(token: string) {
+  return request<{ valid: boolean }>("/auth/password/reset/validate", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export function resetPassword(token: string, newPassword: string) {
+  return request<{ success: boolean }>("/auth/password/reset", {
+    method: "POST",
+    body: JSON.stringify({ token, newPassword }),
+  });
+}

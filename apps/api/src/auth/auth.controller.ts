@@ -21,7 +21,16 @@ import {
 import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { AuthService } from "./auth.service";
-import { ChangePasswordDto, LoginDto, RegisterDto } from "./auth.dto";
+import {
+  ChangePasswordDto,
+  EmailVerificationConfirmDto,
+  EmailVerificationRequestDto,
+  ForgotPasswordDto,
+  LoginDto,
+  RegisterDto,
+  ResetPasswordDto,
+  ValidatePasswordResetDto,
+} from "./auth.dto";
 import {
   AccessTokenGuard,
   type AuthenticatedRequest,
@@ -184,6 +193,60 @@ export class AuthController {
     void refreshToken;
     void csrfToken;
     return safeResult;
+  }
+
+  @Post("email/verification/request")
+  @UseGuards(AccessTokenGuard)
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  async requestEmailVerification(
+    @Req() request: AuthenticatedRequest & Request,
+    @Body() input: EmailVerificationRequestDto,
+  ) {
+    this.assertTrustedOrigin(request);
+    return this.auth.requestEmailVerification(
+      request.auth.userId,
+      input.locale ?? "en",
+      request,
+    );
+  }
+
+  @Post("email/verification/confirm")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async confirmEmailVerification(
+    @Body() input: EmailVerificationConfirmDto,
+    @Req() request: Request,
+  ) {
+    this.assertTrustedOrigin(request);
+    return this.auth.confirmEmailVerification(input.token, request);
+  }
+
+  @Post("password/forgot")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  async forgotPassword(
+    @Body() input: ForgotPasswordDto,
+    @Req() request: Request,
+  ) {
+    this.assertTrustedOrigin(request);
+    return this.auth.forgotPassword(input, request);
+  }
+
+  @Post("password/reset/validate")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  async validatePasswordReset(
+    @Body() input: ValidatePasswordResetDto,
+  ) {
+    return this.auth.validatePasswordReset(input);
+  }
+
+  @Post("password/reset")
+  @Throttle({ default: { limit: 8, ttl: 60_000 } })
+  async resetPassword(
+    @Body() input: ResetPasswordDto,
+    @Req() request: Request,
+  ) {
+    this.assertTrustedOrigin(request);
+    return this.auth.resetPassword(input, request);
   }
 
   private cookies(request: Request): Record<string, string | undefined> {

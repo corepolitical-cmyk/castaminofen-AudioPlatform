@@ -60,6 +60,52 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
+export class EmailVerificationRequestDto {
+  @ApiPropertyOptional({ enum: ["en", "fa"] })
+  @IsOptional()
+  @IsIn(["en", "fa"])
+  locale?: "en" | "fa";
+}
+
+export class EmailVerificationConfirmDto {
+  @ApiProperty({ minLength: 32, maxLength: 128, writeOnly: true })
+  @IsString()
+  @Length(32, 128)
+  token!: string;
+}
+
+export class ForgotPasswordDto {
+  @ApiProperty({ example: "listener@example.com" })
+  @IsEmail()
+  @MaxLength(320)
+  email!: string;
+
+  @ApiPropertyOptional({ enum: ["en", "fa"] })
+  @IsOptional()
+  @IsIn(["en", "fa"])
+  locale?: "en" | "fa";
+}
+
+export class ValidatePasswordResetDto {
+  @ApiProperty({ minLength: 32, maxLength: 128, writeOnly: true })
+  @IsString()
+  @Length(32, 128)
+  token!: string;
+}
+
+export class ResetPasswordDto {
+  @ApiProperty({ minLength: 32, maxLength: 128, writeOnly: true })
+  @IsString()
+  @Length(32, 128)
+  token!: string;
+
+  @ApiProperty({ minLength: 12, maxLength: 128, writeOnly: true })
+  @IsString()
+  @MinLength(12)
+  @MaxLength(128)
+  newPassword!: string;
+}
+
 export class UpdateProfileDto {
   @ApiPropertyOptional({ minLength: 2, maxLength: 80 })
   @IsOptional()

@@ -209,3 +209,57 @@ describe("AuthService refresh-token rotation", () => {
     expect(tx.auditLog.create).toHaveBeenCalledOnce();
   });
 });
+
+describe("AuthService password recovery lifecycle", () => {
+  it("returns the same public response for an unknown email", async () => {
+    const prisma = {
+      user: { findUnique: vi.fn().mockResolvedValue(null) },
+    };
+    const service = new AuthService(prisma as never, {} as never);
+
+    await expect(
+      service.forgotPassword(
+        { email: "missing@example.com", locale: "en" },
+        request,
+      ),
+    ).resolves.toEqual({
+      success: true,
+      message:
+        "If an eligible account exists, password reset instructions were sent",
+    });
+  });
+
+  it("rejects an expired password reset token", async () => {
+    const prisma = {
+      passwordResetToken: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "reset_1",
+          expiresAt: new Date(Date.now() - 1_000),
+          consumedAt: null,
+        }),
+      },
+    };
+    const service = new AuthService(prisma as never, {} as never);
+
+    await expect(
+      service.validatePasswordReset({ token: "a".repeat(32) }),
+    ).rejects.toThrow("Reset link has expired");
+  });
+
+  it("rejects a consumed password reset token", async () => {
+    const prisma = {
+      passwordResetToken: {
+        findUnique: vi.fn().mockResolvedValue({
+          id: "reset_1",
+          expiresAt: new Date(Date.now() + 60_000),
+          consumedAt: new Date(),
+        }),
+      },
+    };
+    const service = new AuthService(prisma as never, {} as never);
+
+    await expect(
+      service.validatePasswordReset({ token: "a".repeat(32) }),
+    ).rejects.toThrow("Reset link is invalid or has already been used");
+  });
+});

@@ -35,6 +35,7 @@ const copy = {
     emailError: "Enter a valid email address.",
     passwordError: "Use a password with at least 12 characters.",
     passwordRequired: "Enter your password.",
+    forgotPassword: "Forgot password?",
   },
   fa: {
     accountLabel: "حساب کستامینوفن",
@@ -58,6 +59,7 @@ const copy = {
     emailError: "یک ایمیل معتبر وارد کنید.",
     passwordError: "گذرواژه باید حداقل ۱۲ نویسه داشته باشد.",
     passwordRequired: "گذرواژه را وارد کنید.",
+    forgotPassword: "گذرواژه را فراموش کرده‌ای؟",
   },
 } as const;
 
@@ -226,6 +228,11 @@ export function AuthForm({ locale, mode }: Props) {
             <span aria-hidden="true">↗</span>
           </button>
         </form>
+        {!isRegister && (
+          <p className="auth-switch">
+            <Link href={`/${locale}/forgot-password`}>{t.forgotPassword}</Link>
+          </p>
+        )}
         <p className="auth-switch">
           {isRegister ? t.hasAccount : t.noAccount}{" "}
           <Link
