@@ -16,8 +16,8 @@ export default function CreatorInvitationPage({
   const [details, setDetails] = useState<{
     organization: { name: string };
     role: { name: string };
-    invitedEmail: string;
   } | null>(null);
+  const [token, setToken] = useState("");
   const [message, setMessage] = useState("");
   useEffect(() => {
     void params
@@ -33,8 +33,21 @@ export default function CreatorInvitationPage({
       );
       return;
     }
-    fetch(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"}/creator/invitations/${encodeURIComponent(token)}`,
+    setToken(token);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("token");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+    void fetch(
+      `${process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1"}/creator/invitations/validate`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      },
     )
       .then(async (response) => {
         const payload = await response.json();
@@ -51,7 +64,6 @@ export default function CreatorInvitationPage({
       });
   }, [locale]);
   async function accept() {
-    const token = new URLSearchParams(window.location.search).get("token");
     if (!token) return;
     try {
       await authenticatedRequest("/organizations/invitations/accept", {
@@ -85,7 +97,6 @@ export default function CreatorInvitationPage({
               {locale === "fa" ? "نقش" : "Role"}:{" "}
               <strong>{details.role.name}</strong>
             </p>
-            <p>{details.invitedEmail}</p>
             <button className="auth-submit" type="button" onClick={accept}>
               {locale === "fa" ? "پذیرفتن دعوت" : "Accept invitation"}
             </button>

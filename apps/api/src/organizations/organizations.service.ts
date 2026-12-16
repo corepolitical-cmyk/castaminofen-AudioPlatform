@@ -16,6 +16,7 @@ import {
 import type { CreateOrganizationDto, InviteMemberDto } from "../auth/auth.dto";
 import type { Request } from "express";
 import { AccountEmailService } from "../notifications/account-email.service";
+import { getPublicBaseUrl } from "../common/security/public-base-url";
 
 @Injectable()
 export class OrganizationsService {
@@ -506,7 +507,20 @@ export class OrganizationsService {
             where: { id: invitation.id },
             data: { status: "EXPIRED" },
           });
-          throw new NotFoundException("Invitation has expired");
+          await tx.auditLog.create({
+            data: {
+              actorUserId,
+              organizationId,
+              action: "organization.invitation_expire",
+              targetType: "invitation",
+              targetId: invitation.id,
+            },
+          });
+          return {
+            invitation,
+            organizationName: actor.organization.name,
+            expired: true,
+          };
         }
         await tx.creatorInvitation.update({
           where: { id: invitation.id },
@@ -528,10 +542,12 @@ export class OrganizationsService {
         return {
           invitation,
           organizationName: actor.organization.name,
+          expired: false,
         };
       },
       { isolationLevel: "Serializable" },
     );
+    if (result.expired) throw new NotFoundException("Invitation has expired");
     const delivery = await this.sendInvitationEmail(
       result.invitation.emailNormalized,
       result.invitation.role.key,
@@ -754,11 +770,7 @@ export class OrganizationsService {
       "CREATOR_INVITATION_TTL_HOURS",
       168,
     );
-    const base = (
-      process.env.EMAIL_PUBLIC_BASE_URL ??
-      process.env.WEB_ORIGIN?.split(",")[0] ??
-      "http://localhost:3000"
-    ).replace(/\/$/, "");
+    const base = getPublicBaseUrl();
     try {
       return await this.accountEmail.send({
         kind: "creator_invitation",

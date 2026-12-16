@@ -30,6 +30,13 @@ export default function VerifyEmailPage({
       );
       return;
     }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("token");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
     confirmEmailVerification(token)
       .then(() => {
         setStatus("success");

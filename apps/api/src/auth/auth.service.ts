@@ -23,6 +23,7 @@ import type {
   ValidatePasswordResetDto,
 } from "./auth.dto";
 import { AccountEmailService } from "../notifications/account-email.service";
+import { getPublicBaseUrl } from "../common/security/public-base-url";
 
 const ACCESS_TTL_SECONDS = 10 * 60;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -916,11 +917,7 @@ export class AuthService {
   ): Promise<void> {
     if (!this.accountEmail) return;
     const ttl = this.readPositiveInteger("EMAIL_VERIFICATION_TTL_MINUTES", 60);
-    const base = (
-      process.env.EMAIL_PUBLIC_BASE_URL ??
-      process.env.WEB_ORIGIN?.split(",")[0] ??
-      "http://localhost:3000"
-    ).replace(/\/$/, "");
+    const base = getPublicBaseUrl();
     try {
       await this.accountEmail.send({
         kind: "verification",
@@ -949,11 +946,7 @@ export class AuthService {
   ): Promise<void> {
     if (!this.accountEmail) return;
     const ttl = this.readPositiveInteger("PASSWORD_RESET_TTL_MINUTES", 30);
-    const base = (
-      process.env.EMAIL_PUBLIC_BASE_URL ??
-      process.env.WEB_ORIGIN?.split(",")[0] ??
-      "http://localhost:3000"
-    ).replace(/\/$/, "");
+    const base = getPublicBaseUrl();
     try {
       await this.accountEmail.send({
         kind: "password_reset",

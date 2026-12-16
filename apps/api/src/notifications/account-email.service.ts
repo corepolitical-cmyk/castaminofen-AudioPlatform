@@ -57,12 +57,23 @@ export class AccountEmailService {
             }),
           });
           if (response.ok) return { accepted: true };
-          if (attempt === 3 || !this.isTransientStatus(response.status)) {
+          if (!this.isTransientStatus(response.status)) {
             throw new Error(
               `Email provider rejected the request (${response.status})`,
             );
           }
+          if (attempt === 3)
+            throw new Error(
+              `Email provider request failed after 3 attempts (${response.status})`,
+            );
+          await this.waitBeforeRetry(response);
+          continue;
         } catch (error) {
+          if (
+            error instanceof Error &&
+            error.message.startsWith("Email provider rejected")
+          )
+            throw error;
           if (attempt === 3) throw error;
         }
         await new Promise((resolve) => setTimeout(resolve, attempt * 250));
@@ -83,6 +94,24 @@ export class AccountEmailService {
 
   private isTransientStatus(status: number): boolean {
     return status === 429 || status >= 500;
+  }
+
+  private async waitBeforeRetry(response: Response): Promise<void> {
+    const retryAfter = response.headers.get("retry-after");
+    if (retryAfter) {
+      const seconds = Number(retryAfter);
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+        return;
+      }
+      const date = Date.parse(retryAfter);
+      if (Number.isFinite(date)) {
+        const delay = Math.max(0, date - Date.now());
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        return;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
   }
 
   private render(template: AccountEmailTemplate): {

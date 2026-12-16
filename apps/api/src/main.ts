@@ -16,6 +16,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import type { Request, Response, NextFunction } from "express";
 import { AppModule } from "./modules/app.module";
 import { RedisThrottlerStorage } from "./common/security/redis-throttler.storage";
+import { validatePublicBaseUrl } from "./common/security/public-base-url";
 
 function validateEnvironment(): void {
   if (
@@ -131,8 +132,7 @@ function validateEnvironment(): void {
       throw new Error("Production RESEND_API_KEY is required");
     if (!process.env.EMAIL_FROM_ADDRESS)
       throw new Error("Production EMAIL_FROM_ADDRESS is required");
-    if (!process.env.EMAIL_PUBLIC_BASE_URL)
-      throw new Error("Production EMAIL_PUBLIC_BASE_URL is required");
+    validatePublicBaseUrl(process.env.EMAIL_PUBLIC_BASE_URL, "production");
   }
 }
 
@@ -179,6 +179,10 @@ async function bootstrap(): Promise<void> {
           "req.body.code",
           "req.body.verificationToken",
           "req.body.resetToken",
+          "req.query.token",
+          "req.query.verificationToken",
+          "req.query.resetToken",
+          "req.query.invitationToken",
         ],
         censor: "[REDACTED]",
       },

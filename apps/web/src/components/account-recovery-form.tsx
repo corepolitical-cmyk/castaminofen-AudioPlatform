@@ -37,6 +37,13 @@ export function AccountRecoveryForm({
       );
       return;
     }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("token");
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
     setStatus("loading");
     validatePasswordReset(value)
       .then(() => setStatus("idle"))
