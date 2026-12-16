@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
   NotFoundException,
 } from "@nestjs/common";
+import { SkipThrottle } from "@nestjs/throttler";
 import type { Request } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { monitorEventLoopDelay } from "node:perf_hooks";
@@ -28,6 +29,7 @@ export class HealthController {
   ) {}
 
   @Get("live")
+  @SkipThrottle()
   live() {
     return {
       status: "ok",
@@ -70,6 +72,7 @@ export class HealthController {
   }
 
   @Get("ready")
+  @SkipThrottle()
   async ready() {
     const [database, redis, objectStorage] = await Promise.allSettled([
       this.prisma.$queryRaw`SELECT 1`,

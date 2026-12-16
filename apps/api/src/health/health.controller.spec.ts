@@ -1,4 +1,9 @@
-import { ServiceUnavailableException } from "@nestjs/common";
+import "reflect-metadata";
+import {
+  NotFoundException,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HealthController } from "./health.controller";
 
@@ -9,7 +14,8 @@ describe("HealthController readiness", () => {
   let controller: HealthController;
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    delete process.env.API_METRICS_TOKEN;
     queryRaw.mockResolvedValue([{ result: 1 }]);
     redisPing.mockResolvedValue(true);
     storageCheck.mockResolvedValue(true);
@@ -18,6 +24,63 @@ describe("HealthController readiness", () => {
       { ping: redisPing } as never,
       { checkConnectivity: storageCheck } as never,
     );
+  });
+
+  it("keeps liveness independent of Redis, database, and object storage", async () => {
+    queryRaw.mockRejectedValueOnce(new Error("database unavailable"));
+    redisPing.mockRejectedValueOnce(new Error("redis unavailable"));
+    storageCheck.mockRejectedValueOnce(new Error("storage unavailable"));
+    expect(controller.live()).toMatchObject({ status: "ok" });
+    expect(queryRaw).not.toHaveBeenCalled();
+    expect(redisPing).not.toHaveBeenCalled();
+    expect(storageCheck).not.toHaveBeenCalled();
+  });
+
+  it("skips the global throttler only for liveness and readiness", () => {
+    expect(
+      Reflect.getMetadata(
+        "THROTTLER:SKIPdefault",
+        HealthController.prototype.live,
+      ),
+    ).toBe(true);
+    expect(
+      Reflect.getMetadata(
+        "THROTTLER:SKIPdefault",
+        HealthController.prototype.ready,
+      ),
+    ).toBe(true);
+    expect(
+      Reflect.getMetadata(
+        "THROTTLER:SKIPdefault",
+        HealthController.prototype.metrics,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("keeps metrics disabled without a configured token", () => {
+    expect(() =>
+      controller.metrics({
+        header: vi.fn().mockReturnValue(undefined),
+      } as never),
+    ).toThrow(NotFoundException);
+  });
+
+  it("rejects metrics requests with an invalid token", () => {
+    process.env.API_METRICS_TOKEN = "a".repeat(32);
+    expect(() =>
+      controller.metrics({
+        header: vi.fn().mockReturnValue("incorrect"),
+      } as never),
+    ).toThrow(UnauthorizedException);
+  });
+
+  it("serves metrics only with the configured token", () => {
+    process.env.API_METRICS_TOKEN = "a".repeat(32);
+    expect(
+      controller.metrics({
+        header: vi.fn().mockReturnValue("a".repeat(32)),
+      } as never).service,
+    ).toBe("api");
   });
 
   it("reports ready only when database, Redis and object storage are healthy", async () => {

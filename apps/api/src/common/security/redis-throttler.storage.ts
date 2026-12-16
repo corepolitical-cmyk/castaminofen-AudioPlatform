@@ -41,6 +41,11 @@ export class RedisThrottlerStorage
   private readonly redis: Redis;
   private ready = false;
   private startupPromise: Promise<void> | null = null;
+  private readonly recoveryIntervalMs: number;
+  private recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+  private recoveryInProgress = false;
+  private hasConnectedOnce = false;
+  private shuttingDown = false;
 
   constructor() {
     const maxReconnectAttempts = this.readPositiveInteger(
@@ -51,11 +56,15 @@ export class RedisThrottlerStorage
       "REDIS_STARTUP_TIMEOUT_MS",
       10_000,
     );
+    this.recoveryIntervalMs = this.readPositiveInteger(
+      "REDIS_RECOVERY_INTERVAL_MS",
+      5_000,
+    );
     this.redis = new Redis(process.env.REDIS_URL ?? "redis://localhost:6390", {
       lazyConnect: true,
       maxRetriesPerRequest: 1,
       enableOfflineQueue: false,
-      connectTimeout: Math.min(startupTimeoutMs, 5_000),
+      connectTimeout: startupTimeoutMs,
       retryStrategy: (attempt) => {
         if (attempt > maxReconnectAttempts) return null;
         return Math.min(attempt * 250, 2_000);
@@ -63,9 +72,11 @@ export class RedisThrottlerStorage
     });
     this.redis.on("ready", () => {
       this.ready = true;
+      this.clearRecoveryTimer();
     });
     this.redis.on("end", () => {
       this.ready = false;
+      this.scheduleRecovery();
     });
     this.redis.on("close", () => {
       this.ready = false;
@@ -85,6 +96,7 @@ export class RedisThrottlerStorage
   }
 
   async connectForStartup(): Promise<void> {
+    if (this.shuttingDown) throw new Error("Redis throttler is shutting down");
     if (this.startupPromise) return this.startupPromise;
     this.startupPromise = (async () => {
       const startupTimeoutMs = this.readPositiveInteger(
@@ -92,48 +104,61 @@ export class RedisThrottlerStorage
         10_000,
       );
       let timeout: ReturnType<typeof setTimeout> | undefined;
+      let cleanupReadyListeners = () => {};
       try {
-        if (this.redis.status === "wait") await this.redis.connect();
-        await Promise.race([
-          new Promise<void>((resolve, reject) => {
-            if (this.redis.status === "ready") {
-              resolve();
-              return;
-            }
-            const onReady = () => {
-              cleanup();
-              resolve();
-            };
-            const onError = (error: Error) => {
-              cleanup();
-              reject(error);
-            };
-            const cleanup = () => {
-              this.redis.off("ready", onReady);
-              this.redis.off("error", onError);
-            };
-            this.redis.once("ready", onReady);
-            this.redis.once("error", onError);
-          }),
-          new Promise<never>((_, reject) => {
-            timeout = setTimeout(
-              () =>
-                reject(
-                  new Error(
-                    `Redis did not become ready within ${startupTimeoutMs}ms`,
-                  ),
-                ),
-              startupTimeoutMs,
+        const deadline = new Promise<never>((_, reject) => {
+          timeout = setTimeout(() => {
+            reject(
+              new Error(
+                `Redis startup deadline exceeded after ${startupTimeoutMs}ms`,
+              ),
             );
-          }),
-        ]);
-        await this.ensureReady();
+          }, startupTimeoutMs);
+        });
+        const startup = (async () => {
+          if (this.redis.status === "wait" || this.redis.status === "end")
+            await this.redis.connect();
+          if (this.redis.status !== "ready") {
+            await new Promise<void>((resolve, reject) => {
+              const cleanup = () => {
+                this.redis.off("ready", onReady);
+                this.redis.off("error", onError);
+                this.redis.off("end", onEnd);
+                cleanupReadyListeners = () => {};
+              };
+              const onReady = () => {
+                cleanup();
+                resolve();
+              };
+              const onError = (error: Error) => {
+                cleanup();
+                reject(error);
+              };
+              const onEnd = () => {
+                cleanup();
+                reject(
+                  new Error("Redis connection ended before becoming ready"),
+                );
+              };
+              cleanupReadyListeners = cleanup;
+              this.redis.once("ready", onReady);
+              this.redis.once("error", onError);
+              this.redis.once("end", onEnd);
+            });
+          }
+          await this.ensureReady();
+        })();
+        await Promise.race([startup, deadline]);
+        this.hasConnectedOnce = true;
       } catch (error) {
         this.ready = false;
+        cleanupReadyListeners();
+        this.redis.disconnect(false);
         throw new Error(
           `Redis throttling is unavailable: ${error instanceof Error ? error.message : "connection failed"}`,
         );
       } finally {
+        cleanupReadyListeners();
         if (timeout) clearTimeout(timeout);
       }
     })();
@@ -150,6 +175,58 @@ export class RedisThrottlerStorage
     const pong = await this.redis.ping();
     if (pong !== "PONG") throw new Error("Redis ping failed");
     this.ready = true;
+  }
+
+  private scheduleRecovery(): void {
+    if (
+      !this.hasConnectedOnce ||
+      this.shuttingDown ||
+      this.recoveryTimer ||
+      this.recoveryInProgress
+    )
+      return;
+    this.recoveryTimer = setTimeout(() => {
+      this.recoveryTimer = null;
+      void this.recoverConnection();
+    }, this.recoveryIntervalMs);
+  }
+
+  private async recoverConnection(): Promise<void> {
+    if (
+      this.shuttingDown ||
+      this.recoveryInProgress ||
+      this.redis.status !== "end"
+    )
+      return;
+    this.recoveryInProgress = true;
+    try {
+      await this.redis.connect();
+      this.ready = this.isConnectionReady();
+    } catch (error) {
+      this.ready = false;
+      if (!this.shuttingDown)
+        process.stderr.write(
+          `${JSON.stringify({
+            service: "api-redis-throttler",
+            recoveryError:
+              error instanceof Error ? error.message : "connection failed",
+          })}\n`,
+        );
+    } finally {
+      this.recoveryInProgress = false;
+      if (this.redis.status === "end") this.scheduleRecovery();
+    }
+  }
+
+  private clearRecoveryTimer(): void {
+    if (this.recoveryTimer) {
+      clearTimeout(this.recoveryTimer);
+      this.recoveryTimer = null;
+    }
+  }
+
+  private isConnectionReady(): boolean {
+    return this.redis.status === "ready";
   }
 
   private readPositiveInteger(name: string, fallback: number): number {
@@ -196,6 +273,8 @@ export class RedisThrottlerStorage
   }
 
   async onApplicationShutdown(): Promise<void> {
+    this.shuttingDown = true;
+    this.clearRecoveryTimer();
     this.ready = false;
     this.redis.disconnect(false);
   }
