@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "Castaminofen — Listen closer",
+    "description": "Discover stories, voices, and ideas worth listening to."
+  },
+  "navigation": {
+    "discover": "Discover",
+    "library": "Your library",
+    "studio": "Creator studio",
+    "community": "Community"
+  },
+  "home": {
+    "eyebrow": "A quieter kind of discovery",
+    "title": "Find your next\nfavorite listen.",
+    "description": "A considered home for podcasts, independent voices, and the ideas that stay with you.",
+    "explore": "Explore audio",
+    "studio": "For creators",
+    "featured": "Made for the curious",
+    "featuredDescription": "A considered listening experience is taking shape.",
+    "comingSoon": "Your next great listen is around the corner",
+    "recent": "Recently added",
+    "empty": "New episodes will appear here as the catalog grows."
+  },
+  "player": {
+    "label": "Audio player",
+    "placeholder": "Choose an episode to begin"
+  },
+  "footer": {
+    "tagline": "Listen closer."
+  }
+}
