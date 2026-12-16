@@ -3,6 +3,7 @@
 ## Start here
 
 - [Project overview](overview/project-overview.md)
+- [مشخصات محصول و سامانه (۵۲ بخش)](SPEC.md)
 - [Technology stack](overview/technology-stack.md)
 - [Local development](setup/local-development.md)
 - [Environment setup](development/environment-setup.md)

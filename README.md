@@ -57,4 +57,4 @@ Email delivery, production media transcoding/hosting, production secrets, stagin
 
 ## Documentation
 
-Start with the [documentation index](docs/README.md). It links to setup, architecture, API, database, security, testing, deployment, and implementation history.
+Start with the [documentation index](docs/README.md) or the [52-section product and system specification](docs/SPEC.md). The index links to setup, architecture, API, database, security, testing, deployment, and implementation history.
